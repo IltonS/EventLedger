@@ -346,6 +346,7 @@ class DashboardScreen extends StatelessWidget {
                     ),
                   ),
                   child: DataTable(
+                    showCheckboxColumn: false,
                     horizontalMargin: 0,
                     columnSpacing: 22,
                     headingRowColor: WidgetStateProperty.all(
