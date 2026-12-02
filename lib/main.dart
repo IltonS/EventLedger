@@ -215,17 +215,13 @@ class _EventLedgerHomeScreenState extends State<EventLedgerHomeScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (!isEventDetail) ...[
-              Container(
-                width: 30,
-                height: 30,
-                decoration: BoxDecoration(
-                  color: AppTheme.primary,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Icon(
-                  Icons.account_balance_wallet_rounded,
-                  color: Colors.white,
-                  size: 16,
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.asset(
+                  'assets/Icon.png',
+                  width: 30,
+                  height: 30,
+                  fit: BoxFit.cover,
                 ),
               ),
               const SizedBox(width: 8),
