@@ -112,6 +112,26 @@ flutter build macos --release
 flutter build windows --release
 ```
 
+#### Linux Packaging & Wayland Desktop Entry
+When packaging a Linux installer (`.deb`, `.rpm`, AppImage, Flatpak, or tarball install script), you **must** install a `.desktop` file matching the GTK `APPLICATION_ID` (`com.github.iltons.EventLedger` in `linux/CMakeLists.txt`).
+
+- **Why**: Under pure Wayland sessions (e.g., GNOME on Fedora), `gtk_window_set_icon_from_file` in `linux/runner/my_application.cc` is ignored by the compositor; Wayland compositors resolve the dock, taskbar, and Alt+Tab icon exclusively from the matching `.desktop` entry.
+- **Target location**: `~/.local/share/applications/com.github.iltons.EventLedger.desktop` (per-user) or `/usr/share/applications/com.github.iltons.EventLedger.desktop` (system-wide).
+- **Required fields**:
+  ```ini
+  [Desktop Entry]
+  Version=1.0
+  Type=Application
+  Name=EventLedger
+  Comment=Gerenciador de despesas para eventos pessoais
+  Exec=/path/to/installed/event_ledger_desktop
+  Icon=/path/to/installed/Icon.png
+  Terminal=false
+  Categories=Finance;Office;Utility;
+  StartupWMClass=com.github.iltons.EventLedger
+  ```
+- Refresh the desktop database after installing (`update-desktop-database` and, if placing icons in `hicolor`, `gtk-update-icon-cache`).
+
 ---
 
 ## Coding Conventions & Guidelines

@@ -87,277 +87,467 @@ class CategoriesScreen extends StatelessWidget {
       }
     }
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(28),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Top Header
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Categorias de Despesas',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.inkPrimary,
-                    ),
-                  ),
-                  SizedBox(height: 4),
-                  Text(
-                    'Gerencie as categorias para classificar os gastos de todos os eventos',
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      color: AppTheme.inkMuted,
-                    ),
-                  ),
-                ],
-              ),
-              FilledButton.icon(
-                onPressed: () => _handleCreateCategory(context),
-                icon: const Icon(Icons.add, size: 18),
-                label: const Text('Nova Categoria'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isMobile = constraints.maxWidth < 700;
+        final padding = isMobile ? 16.0 : 28.0;
 
-          // KPI Summary Cards
-          Row(
+        return SingleChildScrollView(
+          padding: EdgeInsets.all(padding),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: _KpiCard(
-                  title: 'Total de Categorias',
-                  value: '${store.categories.length}',
-                  subtitle: '$usedCategoriesCount em uso',
-                  icon: Icons.category_outlined,
-                  color: AppTheme.accent,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _KpiCard(
-                  title: 'Total em Despesas',
-                  value: currency.format(totalSpentAll),
-                  subtitle: '${store.totalExpenseCount} despesas registradas',
-                  icon: Icons.receipt_long_outlined,
-                  color: AppTheme.paidGreen,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _KpiCard(
-                  title: 'Maior Categoria de Gasto',
-                  value: topCategory != null ? topCategory.name : '—',
-                  subtitle: topCategory != null
-                      ? currency.format(topCategorySpent)
-                      : 'Sem despesas',
-                  icon: topCategory?.icon ?? Icons.bar_chart_outlined,
-                  color: topCategory?.color ?? AppTheme.inkSecondary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-
-          // Categories Table Card
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+              // Top Header
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Listagem de Categorias',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: AppTheme.inkPrimary,
-                        ),
-                      ),
-                      Text(
-                        '${store.categories.length} categorias cadastradas',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: AppTheme.inkMuted,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  if (store.categories.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 40),
-                      child: Center(
-                        child: Text(
-                          'Nenhuma categoria encontrada.',
-                          style: TextStyle(color: AppTheme.inkMuted),
-                        ),
-                      ),
-                    )
-                  else
-                    DataTable(
-                      horizontalMargin: 0,
-                      columnSpacing: 24,
-                      columns: const [
-                        DataColumn(
-                          label: Text(
-                            'CATEGORIA',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: AppTheme.inkMuted,
-                            ),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Categorias de Despesas',
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.onSurface,
+                            letterSpacing: -0.3,
                           ),
                         ),
-                        DataColumn(
-                          label: Text(
-                            'DESPESAS',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: AppTheme.inkMuted,
-                            ),
-                          ),
-                        ),
-                        DataColumn(
-                          numeric: true,
-                          label: Text(
-                            'TOTAL GASTO',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: AppTheme.inkMuted,
-                            ),
-                          ),
-                        ),
-                        DataColumn(
-                          numeric: true,
-                          label: Text(
-                            '% DO TOTAL',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: AppTheme.inkMuted,
-                            ),
-                          ),
-                        ),
-                        DataColumn(
-                          label: Text(
-                            'AÇÕES',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: AppTheme.inkMuted,
-                            ),
+                        SizedBox(height: 4),
+                        Text(
+                          'Classificações orçamentárias dos eventos',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppTheme.secondary,
                           ),
                         ),
                       ],
-                      rows: store.categories.map((cat) {
-                        final expenseCount =
-                            store.getExpenseCountForCategory(cat.id);
-                        final spent = store.getTotalSpentForCategory(cat.id);
-                        final share = totalSpentAll > 0
-                            ? (spent / totalSpentAll).clamp(0.0, 1.0)
-                            : 0.0;
-
-                        return DataRow(
-                          cells: [
-                            DataCell(
-                              Row(
-                                children: [
-                                  Container(
-                                    width: 32,
-                                    height: 32,
-                                    decoration: BoxDecoration(
-                                      color: cat.color.withOpacity(0.12),
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    child: Icon(
-                                      cat.icon,
-                                      size: 18,
-                                      color: cat.color,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Text(
-                                    cat.name,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      color: AppTheme.inkPrimary,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            DataCell(
-                              Text(
-                                '$expenseCount ${expenseCount == 1 ? 'item' : 'itens'}',
-                                style: const TextStyle(
-                                  color: AppTheme.inkSecondary,
-                                ),
-                              ),
-                            ),
-                            DataCell(
-                              Text(
-                                currency.format(spent),
-                                style: AppTheme.tabularNumber.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: AppTheme.inkPrimary,
-                                ),
-                              ),
-                            ),
-                            DataCell(
-                              Text(
-                                '${(share * 100).toStringAsFixed(1)}%',
-                                style: AppTheme.tabularNumber.copyWith(
-                                  color: AppTheme.inkSecondary,
-                                ),
-                              ),
-                            ),
-                            DataCell(
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  IconButton(
-                                    tooltip: 'Editar Categoria',
-                                    icon: const Icon(
-                                      Icons.edit_outlined,
-                                      size: 18,
-                                    ),
-                                    onPressed: () =>
-                                        _handleEditCategory(context, cat),
-                                  ),
-                                  IconButton(
-                                    tooltip: 'Excluir Categoria',
-                                    icon: const Icon(
-                                      Icons.delete_outline,
-                                      size: 18,
-                                      color: AppTheme.overBudgetCrimson,
-                                    ),
-                                    onPressed: () =>
-                                        _handleDeleteCategory(context, cat),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        );
-                      }).toList(),
                     ),
+                  ),
+                  FilledButton.icon(
+                    onPressed: () => _handleCreateCategory(context),
+                    icon: const Icon(Icons.add, size: 18),
+                    label: Text(isMobile ? 'Nova' : 'Nova Categoria'),
+                  ),
                 ],
               ),
-            ),
+              const SizedBox(height: 20),
+
+              // KPI Summary Cards
+              if (!isMobile)
+                Row(
+                  children: [
+                    Expanded(
+                      child: _KpiCard(
+                        title: 'Total de Categorias',
+                        value: '${store.categories.length}',
+                        subtitle: '$usedCategoriesCount em uso',
+                        icon: Icons.category_outlined,
+                        color: AppTheme.primary,
+                        bgColor: AppTheme.secondaryContainer,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: _KpiCard(
+                        title: 'Total em Despesas',
+                        value: currency.format(totalSpentAll),
+                        subtitle:
+                            '${store.totalExpenseCount} despesas registradas',
+                        icon: Icons.receipt_long_outlined,
+                        color: AppTheme.paidGreen,
+                        bgColor: AppTheme.paidGreenSurface,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: _KpiCard(
+                        title: 'Maior Categoria de Gasto',
+                        value: topCategory != null ? topCategory.name : '—',
+                        subtitle: topCategory != null
+                            ? currency.format(topCategorySpent)
+                            : 'Sem despesas',
+                        icon: topCategory?.icon ?? Icons.bar_chart_outlined,
+                        color: topCategory?.color ?? AppTheme.secondary,
+                        bgColor: (topCategory?.color ?? AppTheme.secondary)
+                            .withValues(alpha: 0.14),
+                      ),
+                    ),
+                  ],
+                )
+              else
+                Column(
+                  children: [
+                    _KpiCard(
+                      title: 'Total de Categorias',
+                      value: '${store.categories.length}',
+                      subtitle: '$usedCategoriesCount em uso',
+                      icon: Icons.category_outlined,
+                      color: AppTheme.primary,
+                      bgColor: AppTheme.secondaryContainer,
+                    ),
+                    const SizedBox(height: 10),
+                    _KpiCard(
+                      title: 'Total em Despesas',
+                      value: currency.format(totalSpentAll),
+                      subtitle:
+                          '${store.totalExpenseCount} despesas registradas',
+                      icon: Icons.receipt_long_outlined,
+                      color: AppTheme.paidGreen,
+                      bgColor: AppTheme.paidGreenSurface,
+                    ),
+                    const SizedBox(height: 10),
+                    _KpiCard(
+                      title: 'Maior Categoria de Gasto',
+                      value: topCategory != null ? topCategory.name : '—',
+                      subtitle: topCategory != null
+                          ? currency.format(topCategorySpent)
+                          : 'Sem despesas',
+                      icon: topCategory?.icon ?? Icons.bar_chart_outlined,
+                      color: topCategory?.color ?? AppTheme.secondary,
+                      bgColor: (topCategory?.color ?? AppTheme.secondary)
+                          .withValues(alpha: 0.14),
+                    ),
+                  ],
+                ),
+              const SizedBox(height: 20),
+
+              // Categories Table Card
+              Card(
+                child: Padding(
+                  padding: EdgeInsets.all(isMobile ? 16 : 22),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Listagem de Categorias',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppTheme.onSurface,
+                                  letterSpacing: -0.2,
+                                ),
+                              ),
+                            ],
+                          ),
+                          Text(
+                            '${store.categories.length} cadastradas',
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w500,
+                              color: AppTheme.secondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      if (store.categories.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 40),
+                          child: Center(
+                            child: Column(
+                              children: [
+                                Container(
+                                  width: 48,
+                                  height: 48,
+                                  decoration: const BoxDecoration(
+                                    color: AppTheme.surfaceContainerHigh,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.category_outlined,
+                                    color: AppTheme.secondary,
+                                    size: 24,
+                                  ),
+                                ),
+                                const SizedBox(height: 14),
+                                const Text(
+                                  'Nenhuma categoria encontrada.',
+                                  style: TextStyle(color: AppTheme.secondary),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      else if (isMobile)
+                        // Mobile List Cards for categories
+                        ListView.separated(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: store.categories.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 10),
+                          itemBuilder: (context, index) {
+                            final cat = store.categories[index];
+                            final expenseCount =
+                                store.getExpenseCountForCategory(cat.id);
+                            final spent =
+                                store.getTotalSpentForCategory(cat.id);
+                            final share = totalSpentAll > 0
+                                ? (spent / totalSpentAll).clamp(0.0, 1.0)
+                                : 0.0;
+
+                            return Container(
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: AppTheme.surfaceContainerLow,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: AppTheme.outlineVariant
+                                      .withValues(alpha: 0.4),
+                                ),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Container(
+                                        width: 34,
+                                        height: 34,
+                                        decoration: BoxDecoration(
+                                          color:
+                                              cat.color.withValues(alpha: 0.15),
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                        ),
+                                        child: Icon(cat.icon,
+                                            size: 18, color: cat.color),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              cat.name,
+                                              style: const TextStyle(
+                                                fontSize: 14.5,
+                                                fontWeight: FontWeight.w700,
+                                                color: AppTheme.onSurface,
+                                              ),
+                                            ),
+                                            Text(
+                                              '$expenseCount ${expenseCount == 1 ? 'item' : 'itens'}',
+                                              style: const TextStyle(
+                                                fontSize: 11.5,
+                                                color: AppTheme.secondary,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      IconButton(
+                                        tooltip: 'Editar',
+                                        icon: const Icon(Icons.edit_outlined,
+                                            size: 18),
+                                        color: AppTheme.secondary,
+                                        onPressed: () =>
+                                            _handleEditCategory(context, cat),
+                                      ),
+                                      IconButton(
+                                        tooltip: 'Excluir',
+                                        icon: const Icon(Icons.delete_outline,
+                                            size: 18),
+                                        color: AppTheme.overBudgetCrimson,
+                                        onPressed: () =>
+                                            _handleDeleteCategory(context, cat),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        currency.format(spent),
+                                        style: AppTheme.tabularNumber.copyWith(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppTheme.onSurface,
+                                        ),
+                                      ),
+                                      Text(
+                                        '${(share * 100).toStringAsFixed(1)}%',
+                                        style: AppTheme.tabularNumber.copyWith(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppTheme.secondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(9999),
+                                    child: LinearProgressIndicator(
+                                      value: share,
+                                      minHeight: 5,
+                                      backgroundColor:
+                                          AppTheme.surfaceContainerHighest,
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                          cat.color),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        )
+                      else
+                        // Desktop & Tablet DataTable
+                        Theme(
+                          data: Theme.of(context).copyWith(
+                            dividerTheme: DividerThemeData(
+                              color: AppTheme.outlineVariant
+                                  .withValues(alpha: 0.25),
+                            ),
+                          ),
+                          child: DataTable(
+                            horizontalMargin: 0,
+                            columnSpacing: 24,
+                            headingRowColor: WidgetStateProperty.all(
+                              AppTheme.surfaceContainerLow,
+                            ),
+                            headingTextStyle: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.5,
+                              color: AppTheme.secondary,
+                            ),
+                            columns: const [
+                              DataColumn(label: Text('CATEGORIA')),
+                              DataColumn(label: Text('DESPESAS')),
+                              DataColumn(
+                                numeric: true,
+                                label: Text('TOTAL GASTO'),
+                              ),
+                              DataColumn(
+                                numeric: true,
+                                label: Text('% DO TOTAL'),
+                              ),
+                              DataColumn(label: Text('AÇÕES')),
+                            ],
+                            rows: store.categories.map((cat) {
+                              final expenseCount =
+                                  store.getExpenseCountForCategory(cat.id);
+                              final spent =
+                                  store.getTotalSpentForCategory(cat.id);
+                              final share = totalSpentAll > 0
+                                  ? (spent / totalSpentAll).clamp(0.0, 1.0)
+                                  : 0.0;
+
+                              return DataRow(
+                                cells: [
+                                  DataCell(
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Container(
+                                          width: 32,
+                                          height: 32,
+                                          decoration: BoxDecoration(
+                                            color: cat.color
+                                                .withValues(alpha: 0.14),
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                          ),
+                                          child: Icon(
+                                            cat.icon,
+                                            size: 18,
+                                            color: cat.color,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Text(
+                                          cat.name,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 13.5,
+                                            color: AppTheme.onSurface,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  DataCell(
+                                    Text(
+                                      '$expenseCount ${expenseCount == 1 ? 'item' : 'itens'}',
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        color: AppTheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ),
+                                  DataCell(
+                                    Text(
+                                      currency.format(spent),
+                                      style: AppTheme.tabularNumber.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 13,
+                                        color: AppTheme.onSurface,
+                                      ),
+                                    ),
+                                  ),
+                                  DataCell(
+                                    Text(
+                                      '${(share * 100).toStringAsFixed(1)}%',
+                                      style: AppTheme.tabularNumber.copyWith(
+                                        fontSize: 13,
+                                        color: AppTheme.secondary,
+                                      ),
+                                    ),
+                                  ),
+                                  DataCell(
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        IconButton(
+                                          tooltip: 'Editar Categoria',
+                                          icon: const Icon(
+                                            Icons.edit_outlined,
+                                            size: 18,
+                                            color: AppTheme.secondary,
+                                          ),
+                                          onPressed: () =>
+                                              _handleEditCategory(context, cat),
+                                        ),
+                                        IconButton(
+                                          tooltip: 'Excluir Categoria',
+                                          icon: const Icon(
+                                            Icons.delete_outline,
+                                            size: 18,
+                                            color: AppTheme.overBudgetCrimson,
+                                          ),
+                                          onPressed: () =>
+                                              _handleDeleteCategory(
+                                                  context, cat),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -369,6 +559,7 @@ class _KpiCard extends StatelessWidget {
     required this.subtitle,
     required this.icon,
     required this.color,
+    required this.bgColor,
   });
 
   final String title;
@@ -376,23 +567,24 @@ class _KpiCard extends StatelessWidget {
   final String subtitle;
   final IconData icon;
   final Color color;
+  final Color bgColor;
 
   @override
   Widget build(BuildContext context) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         child: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: color.withOpacity(0.12),
+                color: bgColor,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(icon, color: color, size: 24),
+              child: Icon(icon, color: color, size: 22),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -400,12 +592,12 @@ class _KpiCard extends StatelessWidget {
                   Text(
                     title,
                     style: const TextStyle(
-                      fontSize: 12,
+                      fontSize: 11.5,
                       fontWeight: FontWeight.w600,
-                      color: AppTheme.inkMuted,
+                      color: AppTheme.secondary,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 3),
                   Text(
                     value,
                     maxLines: 1,
@@ -413,17 +605,18 @@ class _KpiCard extends StatelessWidget {
                     style: AppTheme.tabularNumber.copyWith(
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.inkPrimary,
+                      color: AppTheme.onSurface,
+                      letterSpacing: -0.3,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 1),
                   Text(
                     subtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 12,
-                      color: AppTheme.inkSecondary,
+                      fontSize: 11.5,
+                      color: AppTheme.secondary,
                     ),
                   ),
                 ],

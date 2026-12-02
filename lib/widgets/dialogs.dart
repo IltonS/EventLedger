@@ -92,6 +92,40 @@ Future<EventFormResult?> showEventFormDialog(
   BuildContext context, {
   PersonalEvent? existing,
 }) {
+  final isMobile = MediaQuery.sizeOf(context).width < 600;
+  if (isMobile) {
+    return showModalBottomSheet<EventFormResult>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppTheme.surfaceContainerLowest,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 12),
+              Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppTheme.outlineVariant,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              _EventFormDialog(existing: existing, isBottomSheet: true),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   return showDialog<EventFormResult>(
     context: context,
     builder: (context) => _EventFormDialog(existing: existing),
@@ -103,6 +137,44 @@ Future<ExpenseFormResult?> showExpenseFormDialog(
   ExpenseItem? existing,
   required List<ExpenseCategory> categories,
 }) {
+  final isMobile = MediaQuery.sizeOf(context).width < 600;
+  if (isMobile) {
+    return showModalBottomSheet<ExpenseFormResult>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppTheme.surfaceContainerLowest,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 12),
+              Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppTheme.outlineVariant,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              _ExpenseFormDialog(
+                existing: existing,
+                categories: categories,
+                isBottomSheet: true,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   return showDialog<ExpenseFormResult>(
     context: context,
     builder: (context) => _ExpenseFormDialog(
@@ -116,6 +188,43 @@ Future<CategoryFormResult?> showCategoryFormDialog(
   BuildContext context, {
   ExpenseCategory? existing,
 }) {
+  final isMobile = MediaQuery.sizeOf(context).width < 600;
+  if (isMobile) {
+    return showModalBottomSheet<CategoryFormResult>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppTheme.surfaceContainerLowest,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 12),
+              Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppTheme.outlineVariant,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              _CategoryFormDialog(
+                existing: existing,
+                isBottomSheet: true,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   return showDialog<CategoryFormResult>(
     context: context,
     builder: (context) => _CategoryFormDialog(existing: existing),
@@ -134,7 +243,32 @@ Future<ExpenseCategory?> showDeleteCategoryDialog(
     context: context,
     builder: (context) => StatefulBuilder(
       builder: (context, setDialogState) => AlertDialog(
-        title: const Text('Excluir Categoria'),
+        title: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: AppTheme.errorContainer,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(
+                Icons.delete_outline,
+                color: AppTheme.overBudgetCrimson,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 12),
+            const Text(
+              'Excluir Categoria',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.onSurface,
+              ),
+            ),
+          ],
+        ),
         content: SizedBox(
           width: 440,
           child: Column(
@@ -143,17 +277,20 @@ Future<ExpenseCategory?> showDeleteCategoryDialog(
             children: [
               Text(
                 'Tem certeza de que deseja excluir a categoria "${category.name}"?',
-                style: const TextStyle(fontSize: 14),
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  color: AppTheme.onSurface,
+                ),
               ),
               if (expenseCount > 0) ...[
                 const SizedBox(height: 16),
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppTheme.unpaidAmber.withOpacity(0.08),
-                    borderRadius: BorderRadius.circular(8),
+                    color: AppTheme.unpaidAmberSurface,
+                    borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: AppTheme.unpaidAmber.withOpacity(0.3),
+                      color: AppTheme.unpaidAmber.withValues(alpha: 0.3),
                     ),
                   ),
                   child: Row(
@@ -168,8 +305,9 @@ Future<ExpenseCategory?> showDeleteCategoryDialog(
                         child: Text(
                           'Esta categoria está associada a $expenseCount despesa(s). Selecione para qual categoria deseja movê-las:',
                           style: const TextStyle(
-                            fontSize: 13,
-                            color: AppTheme.inkPrimary,
+                            fontSize: 12.5,
+                            color: AppTheme.unpaidAmberText,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ),
@@ -178,6 +316,7 @@ Future<ExpenseCategory?> showDeleteCategoryDialog(
                 ),
                 const SizedBox(height: 14),
                 DropdownButtonFormField<ExpenseCategory>(
+                  isExpanded: true,
                   initialValue: selectedReplacement,
                   decoration: const InputDecoration(
                     labelText: 'Transferir despesas para',
@@ -186,10 +325,16 @@ Future<ExpenseCategory?> showDeleteCategoryDialog(
                     return DropdownMenuItem(
                       value: c,
                       child: Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(c.icon, size: 16, color: c.color),
                           const SizedBox(width: 8),
-                          Text(c.name),
+                          Flexible(
+                            child: Text(
+                              c.name,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                         ],
                       ),
                     );
@@ -202,9 +347,32 @@ Future<ExpenseCategory?> showDeleteCategoryDialog(
                 ),
               ] else ...[
                 const SizedBox(height: 12),
-                const Text(
-                  'Nenhuma despesa está utilizando esta categoria no momento.',
-                  style: TextStyle(fontSize: 13, color: AppTheme.inkMuted),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: AppTheme.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(
+                        Icons.check_circle_outline,
+                        color: AppTheme.primary,
+                        size: 16,
+                      ),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Nenhuma despesa está utilizando esta categoria no momento.',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: AppTheme.secondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ],
@@ -218,6 +386,7 @@ Future<ExpenseCategory?> showDeleteCategoryDialog(
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: AppTheme.overBudgetCrimson,
+              foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.of(context).pop(selectedReplacement),
             child: const Text('Excluir Categoria'),
@@ -240,9 +409,10 @@ double? _parseCurrencyInput(String raw) {
 }
 
 class _EventFormDialog extends StatefulWidget {
-  const _EventFormDialog({this.existing});
+  const _EventFormDialog({this.existing, this.isBottomSheet = false});
 
   final PersonalEvent? existing;
+  final bool isBottomSheet;
 
   @override
   State<_EventFormDialog> createState() => _EventFormDialogState();
@@ -416,10 +586,12 @@ class _ExpenseFormDialog extends StatefulWidget {
   const _ExpenseFormDialog({
     this.existing,
     required this.categories,
+    this.isBottomSheet = false,
   });
 
   final ExpenseItem? existing;
   final List<ExpenseCategory> categories;
+  final bool isBottomSheet;
 
   @override
   State<_ExpenseFormDialog> createState() => _ExpenseFormDialogState();
@@ -519,17 +691,24 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
                 children: [
                   Expanded(
                     child: DropdownButtonFormField<ExpenseCategory>(
-                      value: _category,
+                      isExpanded: true,
+                      initialValue: _category,
                       decoration: const InputDecoration(labelText: 'Categoria'),
                       items: widget.categories
                           .map(
                             (cat) => DropdownMenuItem(
                               value: cat,
                               child: Row(
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(cat.icon, size: 16, color: cat.color),
                                   const SizedBox(width: 8),
-                                  Text(cat.name),
+                                  Flexible(
+                                    child: Text(
+                                      cat.name,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
@@ -595,24 +774,26 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
               const SizedBox(height: 14),
               Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 decoration: BoxDecoration(
-                  color: AppTheme.canvas,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppTheme.border),
+                  color: AppTheme.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                      color: AppTheme.outlineVariant.withValues(alpha: 0.5)),
                 ),
                 child: SwitchListTile(
                   contentPadding: EdgeInsets.zero,
+                  activeThumbColor: AppTheme.primary,
                   title: const Text(
                     'Marcar como Pago',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text(
                     _isPaid
                         ? 'Incluída no total já pago'
                         : 'Contabilizada no saldo pendente a pagar',
-                    style:
-                        const TextStyle(fontSize: 12, color: AppTheme.inkMuted),
+                    style: const TextStyle(
+                        fontSize: 12, color: AppTheme.secondary),
                   ),
                   value: _isPaid,
                   onChanged: (value) => setState(() => _isPaid = value),
@@ -650,9 +831,10 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
 }
 
 class _CategoryFormDialog extends StatefulWidget {
-  const _CategoryFormDialog({this.existing});
+  const _CategoryFormDialog({this.existing, this.isBottomSheet = false});
 
   final ExpenseCategory? existing;
+  final bool isBottomSheet;
 
   @override
   State<_CategoryFormDialog> createState() => _CategoryFormDialogState();
@@ -737,19 +919,20 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
               children: [
                 // Live preview badge
                 Container(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: AppTheme.canvas,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppTheme.border),
+                    color: AppTheme.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                        color: AppTheme.outlineVariant.withValues(alpha: 0.5)),
                   ),
                   child: Row(
                     children: [
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: _selectedColor.withOpacity(0.12),
-                          borderRadius: BorderRadius.circular(8),
+                          color: _selectedColor.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(10),
                         ),
                         child: Icon(
                           _selectedIcon,
@@ -766,7 +949,8 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
                               'Pré-visualização da Categoria',
                               style: TextStyle(
                                 fontSize: 11,
-                                color: AppTheme.inkMuted,
+                                fontWeight: FontWeight.w600,
+                                color: AppTheme.secondary,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -776,8 +960,8 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
                                   : _nameController.text.trim(),
                               style: const TextStyle(
                                 fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: AppTheme.inkPrimary,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.onSurface,
                               ),
                             ),
                           ],
@@ -813,7 +997,8 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
                   spacing: 8,
                   runSpacing: 8,
                   children: _paletteColors.map((color) {
-                    final isSelected = _selectedColor.value == color.value;
+                    final isSelected =
+                        _selectedColor.toARGB32() == color.toARGB32();
                     return InkWell(
                       onTap: () => setState(() => _selectedColor = color),
                       borderRadius: BorderRadius.circular(20),
@@ -832,7 +1017,7 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
                           boxShadow: isSelected
                               ? [
                                   BoxShadow(
-                                    color: color.withOpacity(0.4),
+                                    color: color.withValues(alpha: 0.4),
                                     blurRadius: 6,
                                     offset: const Offset(0, 2),
                                   )
@@ -874,7 +1059,7 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
                         height: 40,
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? _selectedColor.withOpacity(0.15)
+                              ? _selectedColor.withValues(alpha: 0.15)
                               : AppTheme.canvas,
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
