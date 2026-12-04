@@ -132,7 +132,7 @@ class DesktopSidebar extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'EventLedger',
+                      'Moneypad',
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w700,

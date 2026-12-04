@@ -1,4 +1,4 @@
-name: event_ledger_desktop
+name: moneypad_desktop
 description: Gerenciador de despesas para eventos pessoais feito em Dart e Flutter para desktop.
 publish_to: 'none'
 version: 1.0.0+1

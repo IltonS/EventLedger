@@ -5,11 +5,11 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
-import 'package:event_ledger_desktop/models/event_models.dart';
-import 'package:event_ledger_desktop/screens/archived_events_screen.dart';
-import 'package:event_ledger_desktop/state/ledger_store.dart';
-import 'package:event_ledger_desktop/theme/app_theme.dart';
-import 'package:event_ledger_desktop/widgets/dialogs.dart';
+import 'package:moneypad_desktop/models/event_models.dart';
+import 'package:moneypad_desktop/screens/archived_events_screen.dart';
+import 'package:moneypad_desktop/state/ledger_store.dart';
+import 'package:moneypad_desktop/theme/app_theme.dart';
+import 'package:moneypad_desktop/widgets/dialogs.dart';
 
 Widget _buildTestApp({required LedgerStore store, required Widget child}) {
   return MaterialApp(

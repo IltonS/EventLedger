@@ -1,15 +1,15 @@
-# GEMINI.md — EventLedger Project Documentation
+# GEMINI.md — Moneypad Project Documentation
 
 ## Project Overview
 
-**EventLedger** (`event_ledger_desktop`) is a cross-platform desktop application built with Dart and Flutter (targeting Linux, macOS, and Windows). It provides a personal event expense tracker localized in Brazilian Portuguese (`pt_BR`), featuring Brazilian Real (`R$`) currency formatting and standard Brazilian date representations.
+**Moneypad** (`moneypad_desktop`) is a cross-platform desktop application built with Dart and Flutter (targeting Linux, macOS, and Windows). It provides a personal event expense tracker localized in Brazilian Portuguese (`pt_BR`), featuring Brazilian Real (`R$`) currency formatting and standard Brazilian date representations.
 
 ### Key Capabilities
 - **Consolidated Dashboard**: High-level KPIs (Total Spent, Total Paid, Pending Balance, Combined Budgets), category expense distributions, and an event summary overview.
 - **Event Lifecycle Management**: Create, edit, and delete personal events with planned budgets, venues, dates, and notes.
 - **Expense Categorization & Management (CRUD)**: Log individual expenses by vendor, amount, date, and category. Full CRUD for expense categories with customizable names, thematic colors, and Material icons. Deleting a category prompts for expense reassignment.
 - **Payment Status Tracking**: One-click toggling between Paid (`Pago`) and Unpaid/Pending (`Pendente`), dynamically recalculating remaining balances.
-- **Local Persistence**: Automatically serializes events and expenses into JSON (`event_ledger_data.json`) stored in the platform's application support directory (`com.github.iltons.EventLedger`).
+- **Local Persistence**: Automatically serializes events and expenses into JSON (`moneypad_data.json`) stored in the platform's application support directory (`com.github.iltons.Moneypad`).
 - **Desktop-Optimized UI**: Responsive two-pane layout with a persistent sidebar, breadcrumb navigation header, and specialized desktop data tables.
 
 ---
@@ -17,7 +17,7 @@
 ## Directory Layout & Architecture
 
 ```
-EventLedger/
+Moneypad/
 ├── analysis_options.yaml    # Dart analyzer configuration & lint rules (flutter_lints)
 ├── pubspec.yaml             # Project dependencies, assets, and SDK constraints
 ├── pubspec.lock             # Exact dependency lockfile for reproducible builds
@@ -46,7 +46,7 @@ EventLedger/
 
 ### Architectural Patterns
 
-- **State Management**: Uses a centralized `ChangeNotifier` store (`LedgerStore`). Top-level routing and view state transitions (`WorkspaceView.dashboard`, `WorkspaceView.allExpenses`, `WorkspaceView.eventDetail`) are driven through `AnimatedBuilder` in `EventLedgerDesktopApp`.
+- **State Management**: Uses a centralized `ChangeNotifier` store (`LedgerStore`). Top-level routing and view state transitions (`WorkspaceView.dashboard`, `WorkspaceView.allExpenses`, `WorkspaceView.eventDetail`) are driven through `AnimatedBuilder` in `MoneypadDesktopApp`.
 - **Model Immutability**: Domain models (`PersonalEvent`, `ExpenseItem`) are immutable with copy constructors (`copyWith`) and JSON serialization (`toJson`, `fromJson`). Computed properties (such as `totalSpent`, `budgetRemaining`, and `budgetUtilization`) are calculated on-the-fly.
 - **Persistence Layer**: Asynchronous, local file-based persistence via `path_provider` (`getApplicationSupportDirectory()`). If no existing data is found or deserialization fails, the application initializes with an empty dataset (`[]`).
 - **Localization**: Localized for `pt_BR` via `flutter_localizations` and `intl`. Dates and currencies are formatted using standard Brazilian conventions (`R$ #.###,##` and `dd/MM/yyyy`).
@@ -113,22 +113,22 @@ flutter build windows --release
 ```
 
 #### Linux Packaging & Wayland Desktop Entry
-When packaging a Linux installer (`.deb`, `.rpm`, AppImage, Flatpak, or tarball install script), you **must** install a `.desktop` file matching the GTK `APPLICATION_ID` (`com.github.iltons.EventLedger` in `linux/CMakeLists.txt`).
+When packaging a Linux installer (`.deb`, `.rpm`, AppImage, Flatpak, or tarball install script), you **must** install a `.desktop` file matching the GTK `APPLICATION_ID` (`com.github.iltons.Moneypad` in `linux/CMakeLists.txt`).
 
 - **Why**: Under pure Wayland sessions (e.g., GNOME on Fedora), `gtk_window_set_icon_from_file` in `linux/runner/my_application.cc` is ignored by the compositor; Wayland compositors resolve the dock, taskbar, and Alt+Tab icon exclusively from the matching `.desktop` entry.
-- **Target location**: `~/.local/share/applications/com.github.iltons.EventLedger.desktop` (per-user) or `/usr/share/applications/com.github.iltons.EventLedger.desktop` (system-wide).
+- **Target location**: `~/.local/share/applications/com.github.iltons.Moneypad.desktop` (per-user) or `/usr/share/applications/com.github.iltons.Moneypad.desktop` (system-wide).
 - **Required fields**:
   ```ini
   [Desktop Entry]
   Version=1.0
   Type=Application
-  Name=EventLedger
+  Name=Moneypad
   Comment=Gerenciador de despesas para eventos pessoais
-  Exec=/path/to/installed/event_ledger_desktop
+  Exec=/path/to/installed/moneypad_desktop
   Icon=/path/to/installed/Icon.png
   Terminal=false
   Categories=Finance;Office;Utility;
-  StartupWMClass=com.github.iltons.EventLedger
+  StartupWMClass=com.github.iltons.Moneypad
   ```
 - Refresh the desktop database after installing (`update-desktop-database` and, if placing icons in `hicolor`, `gtk-update-icon-cache`).
 

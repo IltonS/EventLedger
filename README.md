@@ -1,4 +1,4 @@
-# EventLedger — Aplicativo Desktop em Flutter (pt-BR)
+# Moneypad — Aplicativo Desktop em Flutter (pt-BR)
 
 Aplicativo desktop escrito em Dart e Flutter para gerenciar despesas de eventos pessoais, como festas de aniversário, jantares comemorativos e reuniões em família, totalmente localizado para **português do Brasil (`pt_BR`)** com formatação em Reais (`R$`) e datas brasileiras.
 
@@ -11,17 +11,17 @@ Aplicativo desktop escrito em Dart e Flutter para gerenciar despesas de eventos 
 
 * **Linux**
 ```
-~/.local/share/com.github.iltons.EventLedger/event_ledger_data.json
+~/.local/share/com.github.iltons.Moneypad/moneypad_data.json
 ```
 
 * **macOS**
 ```
-~/Library/Application Support/ccom.github.iltons.EventLedger/event_ledger_data.json
+~/Library/Application Support/com.github.iltons.Moneypad/moneypad_data.json
 ```
 
 * **Windows**
 ```
-%APPDATA%\com.github.iltons.EventLedger\event_ledger_data.json
+%APPDATA%\com.github.iltons.Moneypad\moneypad_data.json
 ```
 
 ## Como Executar no Desktop (Windows, macOS, Linux)

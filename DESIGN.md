@@ -138,7 +138,7 @@ spacing:
 
 ## Brand & Style
 
-The design system re-architects EventLedger into a disciplined, high-density financial management interface based on Google Material Design 3 (M3). The target audience consists of event planners, coordinators, and individuals handling rigorous event budgets requiring accuracy, visual reassurance, and effortless status recognition. 
+The design system re-architects Moneypad into a disciplined, high-density financial management interface based on Google Material Design 3 (M3). The target audience consists of event planners, coordinators, and individuals handling rigorous event budgets requiring accuracy, visual reassurance, and effortless status recognition. 
 
 The aesthetic marries Material 3’s organic container-based architecture with financial rigor. The signature deep forest emerald green (`#217346`) provides institutional trust, calm fiscal confidence, and clarity, moving decisively away from generic primary blues.
 
@@ -225,7 +225,7 @@ The design system implements M3’s expressive curved shape language, calibrated
 ## Components
 
 ### 1. Navigation Rail & Sidebar
-- **Brand Plaque:** Display `EventLedger` with an emerald badge indicator (`#217346`).
+- **Brand Plaque:** Display `Moneypad` with an emerald badge indicator (`#217346`).
 - **Navigation Items (`Painel de Despesas`, `Todas as Despesas`, `Categorias`, `Eventos Arquivados`):**
   - Inactive: Transparent background, `neutral_color_hex` icon and text, 48px height, 8px horizontal padding.
   - Active: Filled pill background using `primary-container` (`#A4F2BD`), icon and label styled with on-primary-container (`#00210E`), font weight semi-bold.

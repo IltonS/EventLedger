@@ -16,16 +16,16 @@ import 'widgets/dialogs.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('pt_BR');
-  runApp(const EventLedgerDesktopApp());
+  runApp(const MoneypadDesktopApp());
 }
 
-class EventLedgerDesktopApp extends StatelessWidget {
-  const EventLedgerDesktopApp({super.key});
+class MoneypadDesktopApp extends StatelessWidget {
+  const MoneypadDesktopApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'EventLedger',
+      title: 'Moneypad',
       debugShowCheckedModeBanner: false,
       locale: const Locale('pt', 'BR'),
       supportedLocales: const [Locale('pt', 'BR')],
@@ -35,19 +35,19 @@ class EventLedgerDesktopApp extends StatelessWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       theme: AppTheme.buildTheme(),
-      home: const EventLedgerHomeScreen(),
+      home: const MoneypadHomeScreen(),
     );
   }
 }
 
-class EventLedgerHomeScreen extends StatefulWidget {
-  const EventLedgerHomeScreen({super.key});
+class MoneypadHomeScreen extends StatefulWidget {
+  const MoneypadHomeScreen({super.key});
 
   @override
-  State<EventLedgerHomeScreen> createState() => _EventLedgerHomeScreenState();
+  State<MoneypadHomeScreen> createState() => _MoneypadHomeScreenState();
 }
 
-class _EventLedgerHomeScreenState extends State<EventLedgerHomeScreen> {
+class _MoneypadHomeScreenState extends State<MoneypadHomeScreen> {
   final LedgerStore _store = LedgerStore();
 
   @override
@@ -81,7 +81,7 @@ class _EventLedgerHomeScreenState extends State<EventLedgerHomeScreen> {
     const jsonType = XTypeGroup(label: 'JSON', extensions: ['json']);
     try {
       final location = await getSaveLocation(
-        suggestedName: 'event_ledger_data.json',
+        suggestedName: 'moneypad_data.json',
         acceptedTypeGroups: const [jsonType],
         confirmButtonText: 'Exportar',
       );
@@ -229,7 +229,7 @@ class _EventLedgerHomeScreenState extends State<EventLedgerHomeScreen> {
             Text(
               isEventDetail
                   ? (_store.selectedEvent?.name ?? 'Detalhes do Evento')
-                  : 'EventLedger',
+                  : 'Moneypad',
               style: const TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,

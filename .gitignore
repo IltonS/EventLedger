@@ -49,7 +49,7 @@ migrate_working_dir/
 app.*.symbols
 
 # Local data files
-event_ledger_data.json
+moneypad_data.json
 
 # Obfuscation related
 app.*.map.json

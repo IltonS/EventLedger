@@ -450,7 +450,7 @@ class LedgerStore extends ChangeNotifier {
   /// Events whose name (trimmed, case-insensitive) already exists are replaced
   /// by the imported ones (keeping the local event id); other events are added.
   /// Categories missing locally (by id) are added. Throws [FormatException]
-  /// if [raw] is not a valid EventLedger file.
+  /// if [raw] is not a valid Moneypad file.
   Future<ImportResult> importFromJson(String raw) async {
     final dynamic decoded;
     try {
@@ -542,7 +542,7 @@ class LedgerStore extends ChangeNotifier {
       await dir.create(recursive: true);
     }
     return File(
-      '${dir.path}${Platform.pathSeparator}event_ledger_data.json',
+      '${dir.path}${Platform.pathSeparator}moneypad_data.json',
     );
   }
 

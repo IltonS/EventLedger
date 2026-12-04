@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Moneypad
+Comment=Gerenciador de despesas para eventos pessoais
+Exec=/path/to/installed/moneypad_desktop
+Icon=/path/to/installed/Icon.png
+Terminal=false
+Categories=Finance;Office;Utility;
+StartupWMClass=com.github.iltons.Moneypad
