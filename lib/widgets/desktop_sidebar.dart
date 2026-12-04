@@ -49,7 +49,7 @@ class DesktopSidebar extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           IconButton(
-            tooltip: 'Novo Evento',
+            tooltip: 'Novo Caderno de Despesas',
             onPressed: onCreateEvent,
             icon: const Icon(Icons.add, size: 22),
             style: IconButton.styleFrom(
@@ -186,7 +186,7 @@ class DesktopSidebar extends StatelessWidget {
                 const SizedBox(height: 4),
                 _NavTile(
                   icon: Icons.archive_rounded,
-                  label: 'Eventos Arquivados',
+                  label: 'Cadernos Arquivados',
                   trailingText: store.archivedEvents.isNotEmpty
                       ? '${store.archivedEvents.length}'
                       : null,
@@ -204,7 +204,7 @@ class DesktopSidebar extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text(
-                  'EVENTOS PESSOAIS',
+                  'CADERNOS DE DESPESAS',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
@@ -213,7 +213,7 @@ class DesktopSidebar extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Criar Evento',
+                  tooltip: 'Criar Caderno de Despesas',
                   onPressed: onCreateEvent,
                   icon: const Icon(Icons.add, size: 18),
                   style: IconButton.styleFrom(
@@ -233,7 +233,7 @@ class DesktopSidebar extends StatelessWidget {
                 ? const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                     child: Text(
-                      'Nenhum evento ativo. Crie um evento para começar.',
+                      'Nenhum caderno ativo. Crie um caderno de despesas para começar.',
                       style:
                           TextStyle(fontSize: 12.5, color: AppTheme.secondary),
                     ),
@@ -302,7 +302,7 @@ class DesktopSidebar extends StatelessWidget {
             child: FilledButton.icon(
               onPressed: onCreateEvent,
               icon: const Icon(Icons.add, size: 18),
-              label: const Text('Novo Evento'),
+              label: const Text('Novo Caderno'),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(46),
                 backgroundColor: AppTheme.primary,

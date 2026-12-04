@@ -116,7 +116,7 @@ class CategoriesScreen extends StatelessWidget {
                         ),
                         SizedBox(height: 4),
                         Text(
-                          'Classificações orçamentárias dos eventos',
+                          'Classificações orçamentárias dos cadernos de despesas',
                           style: TextStyle(
                             fontSize: 13,
                             color: AppTheme.secondary,

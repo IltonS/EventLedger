@@ -140,40 +140,42 @@ class ExpenseItem {
   const ExpenseItem({
     required this.id,
     required this.title,
-    required this.vendor,
     required this.amount,
     required this.category,
     required this.date,
     required this.isPaid,
+    this.paymentDate,
     this.notes = '',
   });
 
   final String id;
   final String title;
-  final String vendor;
   final double amount;
   final ExpenseCategory category;
   final DateTime date;
+  final DateTime? paymentDate;
   final bool isPaid;
   final String notes;
 
   ExpenseItem copyWith({
     String? id,
     String? title,
-    String? vendor,
     double? amount,
     ExpenseCategory? category,
     DateTime? date,
+    DateTime? paymentDate,
+    bool clearPaymentDate = false,
     bool? isPaid,
     String? notes,
   }) {
     return ExpenseItem(
       id: id ?? this.id,
       title: title ?? this.title,
-      vendor: vendor ?? this.vendor,
       amount: amount ?? this.amount,
       category: category ?? this.category,
       date: date ?? this.date,
+      paymentDate:
+          clearPaymentDate ? null : (paymentDate ?? this.paymentDate),
       isPaid: isPaid ?? this.isPaid,
       notes: notes ?? this.notes,
     );
@@ -182,10 +184,10 @@ class ExpenseItem {
   Map<String, dynamic> toJson() => {
         'id': id,
         'title': title,
-        'vendor': vendor,
         'amount': amount,
         'category': category.toJson(),
         'date': date.toIso8601String(),
+        'paymentDate': paymentDate?.toIso8601String(),
         'isPaid': isPaid,
         'notes': notes,
       };
@@ -197,10 +199,12 @@ class ExpenseItem {
       ExpenseItem(
         id: json['id'] as String,
         title: json['title'] as String,
-        vendor: (json['vendor'] as String?) ?? '',
         amount: (json['amount'] as num).toDouble(),
         category: ExpenseCategory.resolve(json['category'], categories),
         date: DateTime.parse(json['date'] as String),
+        paymentDate: json['paymentDate'] != null
+            ? DateTime.tryParse(json['paymentDate'] as String)
+            : null,
         isPaid: (json['isPaid'] as bool?) ?? false,
         notes: (json['notes'] as String?) ?? '',
       );
@@ -210,8 +214,6 @@ class PersonalEvent {
   const PersonalEvent({
     required this.id,
     required this.name,
-    required this.eventDate,
-    required this.venue,
     required this.budget,
     required this.expenses,
     this.notes = '',
@@ -220,8 +222,6 @@ class PersonalEvent {
 
   final String id;
   final String name;
-  final DateTime eventDate;
-  final String venue;
   final double budget;
   final List<ExpenseItem> expenses;
   final String notes;
@@ -258,8 +258,6 @@ class PersonalEvent {
   PersonalEvent copyWith({
     String? id,
     String? name,
-    DateTime? eventDate,
-    String? venue,
     double? budget,
     List<ExpenseItem>? expenses,
     String? notes,
@@ -268,8 +266,6 @@ class PersonalEvent {
     return PersonalEvent(
       id: id ?? this.id,
       name: name ?? this.name,
-      eventDate: eventDate ?? this.eventDate,
-      venue: venue ?? this.venue,
       budget: budget ?? this.budget,
       expenses: expenses ?? this.expenses,
       notes: notes ?? this.notes,
@@ -280,8 +276,6 @@ class PersonalEvent {
   Map<String, dynamic> toJson() => {
         'id': id,
         'name': name,
-        'eventDate': eventDate.toIso8601String(),
-        'venue': venue,
         'budget': budget,
         'notes': notes,
         'isArchived': isArchived,
@@ -295,8 +289,6 @@ class PersonalEvent {
       PersonalEvent(
         id: json['id'] as String,
         name: json['name'] as String,
-        eventDate: DateTime.parse(json['eventDate'] as String),
-        venue: (json['venue'] as String?) ?? '',
         budget: (json['budget'] as num).toDouble(),
         notes: (json['notes'] as String?) ?? '',
         isArchived: (json['isArchived'] as bool?) ?? false,

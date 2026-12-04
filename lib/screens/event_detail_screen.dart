@@ -36,8 +36,8 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
       if (_searchQuery.trim().isNotEmpty) {
         final q = _searchQuery.toLowerCase();
         final matchTitle = item.title.toLowerCase().contains(q);
-        final matchVendor = item.vendor.toLowerCase().contains(q);
-        if (!matchTitle && !matchVendor) return false;
+        final matchNotes = item.notes.toLowerCase().contains(q);
+        if (!matchTitle && !matchNotes) return false;
       }
       return true;
     }).toList();
@@ -52,10 +52,10 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     await widget.store.addExpense(
       eventId: widget.event.id,
       title: result.title,
-      vendor: result.vendor,
       amount: result.amount,
       category: result.category,
       date: result.date,
+      paymentDate: result.paymentDate,
       isPaid: result.isPaid,
       notes: result.notes,
     );
@@ -72,10 +72,11 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
       eventId: widget.event.id,
       updated: item.copyWith(
         title: result.title,
-        vendor: result.vendor,
         amount: result.amount,
         category: result.category,
         date: result.date,
+        paymentDate: result.paymentDate,
+        clearPaymentDate: result.paymentDate == null,
         isPaid: result.isPaid,
         notes: result.notes,
       ),
@@ -88,8 +89,6 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     await widget.store.updateEvent(
       widget.event.copyWith(
         name: result.name,
-        eventDate: result.eventDate,
-        venue: result.venue,
         budget: result.budget,
         notes: result.notes,
       ),
@@ -100,10 +99,10 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Arquivar Evento'),
+        title: const Text('Arquivar Caderno de Despesas'),
         content: Text(
-          'Deseja arquivar o evento "${widget.event.name}"? '
-          'Ele não será mais exibido no painel de despesas, mas continuará salvo e poderá ser gerenciado na tela de Eventos Arquivados.',
+          'Deseja arquivar o caderno de despesas "${widget.event.name}"? '
+          'Ele não será mais exibido no painel de despesas, mas continuará salvo e poderá ser gerenciado na tela de Cadernos Arquivados.',
         ),
         actions: [
           OutlinedButton(
@@ -123,7 +122,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
       if (mounted) {
         showAppSnackBar(
           context,
-          message: 'Evento "${widget.event.name}" arquivado com sucesso.',
+          message: 'Caderno de despesas "${widget.event.name}" arquivado com sucesso.',
           actionLabel: 'Desfazer',
           onAction: () => widget.store.unarchiveEvent(widget.event.id),
         );
@@ -136,7 +135,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     if (mounted) {
       showAppSnackBar(
         context,
-        message: 'Evento "${widget.event.name}" desarquivado com sucesso.',
+        message: 'Caderno de despesas "${widget.event.name}" desarquivado com sucesso.',
       );
     }
   }
@@ -147,7 +146,9 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(
-          isArchived ? 'Excluir evento definitivamente?' : 'Excluir evento?',
+          isArchived
+              ? 'Excluir caderno de despesas definitivamente?'
+              : 'Excluir caderno de despesas?',
         ),
         content: SizedBox(
           width: 420,
@@ -156,12 +157,12 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Tem certeza que deseja excluir o evento "${widget.event.name}"?',
+                'Tem certeza que deseja excluir o caderno de despesas "${widget.event.name}"?',
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 10),
               Text(
-                'Esta ação é permanente e removerá todas as ${widget.event.expenses.length} despesas cadastradas neste evento.',
+                'Esta ação é permanente e removerá todas as ${widget.event.expenses.length} despesas cadastradas neste caderno.',
                 style: const TextStyle(color: AppTheme.secondary),
               ),
             ],
@@ -191,8 +192,8 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
         showAppSnackBar(
           context,
           message: isArchived
-              ? 'Evento "${widget.event.name}" excluído definitivamente.'
-              : 'Evento "${widget.event.name}" excluído.',
+              ? 'Caderno de despesas "${widget.event.name}" excluído definitivamente.'
+              : 'Caderno de despesas "${widget.event.name}" excluído.',
         );
       }
     }
@@ -239,7 +240,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                       const SizedBox(width: 12),
                       const Expanded(
                         child: Text(
-                          'Este evento está arquivado. Ele não aparece no painel de despesas e suas métricas não são contabilizadas nos totais gerais.',
+                          'Este caderno de despesas está arquivado. Ele não aparece no painel de despesas e suas métricas não são contabilizadas nos totais gerais.',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
@@ -251,7 +252,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                       FilledButton.tonalIcon(
                         onPressed: _handleUnarchiveEvent,
                         icon: const Icon(Icons.unarchive_outlined, size: 16),
-                        label: const Text('Desarquivar Evento'),
+                        label: const Text('Desarquivar Caderno'),
                       ),
                     ],
                   ),
@@ -269,13 +270,13 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
-                              child: _buildEventHeaderTexts(event, dateFmt),
+                              child: _buildEventHeaderTexts(event),
                             ),
                             _buildEventActionButtons(event),
                           ],
                         )
                       else ...[
-                        _buildEventHeaderTexts(event, dateFmt),
+                        _buildEventHeaderTexts(event),
                         const SizedBox(height: 14),
                         _buildEventActionButtons(event, isMobile: true),
                       ],
@@ -346,7 +347,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     );
   }
 
-  Widget _buildEventHeaderTexts(PersonalEvent event, DateFormat dateFmt) {
+  Widget _buildEventHeaderTexts(PersonalEvent event) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -361,11 +362,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
         ),
         const SizedBox(height: 6),
         Text(
-          [
-            dateFmt.format(event.eventDate),
-            if (event.venue.isNotEmpty) event.venue,
-            '${event.paidCount} de ${event.expenses.length} despesas pagas',
-          ].join(' · '),
+          '${event.paidCount} de ${event.expenses.length} despesas pagas',
           style: const TextStyle(
             fontSize: 13,
             color: AppTheme.secondary,
@@ -432,7 +429,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
           OutlinedButton.icon(
             onPressed: _editEvent,
             icon: const Icon(Icons.edit_outlined, size: 16),
-            label: const Text('Editar Evento'),
+            label: const Text('Editar Caderno'),
           ),
           const SizedBox(width: 8),
           OutlinedButton.icon(
@@ -814,7 +811,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                       ),
                       const SizedBox(height: 12),
                       const Text(
-                        'Nenhuma despesa encontrada para este evento.',
+                        'Nenhuma despesa encontrada para este caderno de despesas.',
                         style: TextStyle(color: AppTheme.secondary),
                       ),
                       const SizedBox(height: 14),
@@ -873,9 +870,11 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                                           : null,
                                     ),
                                   ),
-                                  if (item.vendor.isNotEmpty)
+                                  if (item.notes.isNotEmpty)
                                     Text(
-                                      item.vendor,
+                                      item.notes,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
                                         fontSize: 11.5,
                                         color: AppTheme.secondary,
@@ -940,7 +939,9 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                                 ),
                                 const SizedBox(width: 8),
                                 Text(
-                                  '· ${dateFmt.format(item.date)}',
+                                  item.paymentDate != null
+                                      ? '· Venc.: ${dateFmt.format(item.date)} · Pag.: ${dateFmt.format(item.paymentDate!)}'
+                                      : '· Venc.: ${dateFmt.format(item.date)}',
                                   style: const TextStyle(
                                     fontSize: 11.5,
                                     color: AppTheme.secondary,
@@ -1003,7 +1004,8 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                       DataColumn(label: Text('SITUAÇÃO')),
                       DataColumn(label: Text('DESPESA')),
                       DataColumn(label: Text('CATEGORIA')),
-                      DataColumn(label: Text('DATA')),
+                      DataColumn(label: Text('VENCIMENTO')),
+                      DataColumn(label: Text('PAGAMENTO')),
                       DataColumn(label: Text('VALOR'), numeric: true),
                       DataColumn(label: Text('AÇÕES')),
                     ],
@@ -1063,9 +1065,11 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                                         : null,
                                   ),
                                 ),
-                                if (item.vendor.isNotEmpty)
+                                if (item.notes.isNotEmpty)
                                   Text(
-                                    item.vendor,
+                                    item.notes,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
                                       fontSize: 11.5,
                                       color: AppTheme.secondary,
@@ -1105,6 +1109,17 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                             style: const TextStyle(
                               fontSize: 12.5,
                               color: AppTheme.onSurfaceVariant,
+                            ),
+                          )),
+                          DataCell(Text(
+                            item.paymentDate != null
+                                ? dateFmt.format(item.paymentDate!)
+                                : '—',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: item.paymentDate != null
+                                  ? AppTheme.onSurfaceVariant
+                                  : AppTheme.secondary,
                             ),
                           )),
                           DataCell(

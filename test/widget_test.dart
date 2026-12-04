@@ -42,8 +42,6 @@ void main() {
       final event = PersonalEvent(
         id: 'evt_1',
         name: 'Casamento',
-        eventDate: DateTime(2026, 12, 10),
-        venue: 'Espaço Jardim',
         budget: 50000.0,
         expenses: const [],
       );
@@ -55,8 +53,6 @@ void main() {
       final event = PersonalEvent(
         id: 'evt_1',
         name: 'Casamento',
-        eventDate: DateTime(2026, 12, 10),
-        venue: 'Espaço Jardim',
         budget: 50000.0,
         expenses: const [],
       );
@@ -72,8 +68,6 @@ void main() {
       final event = PersonalEvent(
         id: 'evt_1',
         name: 'Aniversário 30 Anos',
-        eventDate: DateTime(2026, 5, 20),
-        venue: 'Salão Nobre',
         budget: 15000.0,
         notes: 'Festa surpresa',
         isArchived: true,
@@ -81,11 +75,12 @@ void main() {
           ExpenseItem(
             id: 'exp_1',
             title: 'Bolo',
-            vendor: 'Confeitaria Doce',
             amount: 450.0,
             category: ExpenseCategory.defaultCategories[1],
             date: DateTime(2026, 5, 10),
+            paymentDate: DateTime(2026, 5, 12),
             isPaid: true,
+            notes: 'Pago via Pix',
           ),
         ],
       );
@@ -99,6 +94,8 @@ void main() {
       expect(decoded.isArchived, isTrue);
       expect(decoded.expenses.length, 1);
       expect(decoded.expenses.first.amount, 450.0);
+      expect(decoded.expenses.first.paymentDate, DateTime(2026, 5, 12));
+      expect(decoded.expenses.first.notes, 'Pago via Pix');
     });
   });
 
@@ -110,16 +107,12 @@ void main() {
       // Create two events
       await store.addEvent(
         name: 'Evento Ativo',
-        eventDate: DateTime(2026, 6, 15),
-        venue: 'Local A',
         budget: 10000.0,
       );
       final activeEventId = store.events.first.id;
 
       await store.addEvent(
         name: 'Evento Para Arquivar',
-        eventDate: DateTime(2026, 7, 20),
-        venue: 'Local B',
         budget: 20000.0,
       );
       final toArchiveEventId = store.events.first.id;
@@ -128,7 +121,6 @@ void main() {
       await store.addExpense(
         eventId: activeEventId,
         title: 'Despesa Ativa Paga',
-        vendor: 'Fornecedor A1',
         amount: 2500.0,
         category: store.categories.first,
         date: DateTime(2026, 6, 1),
@@ -137,7 +129,6 @@ void main() {
       await store.addExpense(
         eventId: activeEventId,
         title: 'Despesa Ativa Pendente',
-        vendor: 'Fornecedor A2',
         amount: 1500.0,
         category: store.categories.first,
         date: DateTime(2026, 6, 2),
@@ -147,7 +138,6 @@ void main() {
       await store.addExpense(
         eventId: toArchiveEventId,
         title: 'Despesa Arquivada Paga',
-        vendor: 'Fornecedor B1',
         amount: 8000.0,
         category: store.categories.first,
         date: DateTime(2026, 7, 1),
@@ -156,7 +146,6 @@ void main() {
       await store.addExpense(
         eventId: toArchiveEventId,
         title: 'Despesa Arquivada Pendente',
-        vendor: 'Fornecedor B2',
         amount: 4000.0,
         category: store.categories.first,
         date: DateTime(2026, 7, 2),
@@ -211,6 +200,48 @@ void main() {
       expect(store.events.length, 1);
       expect(store.allEvents.length, 1);
     });
+
+    test('toggleExpensePaid sets paymentDate to current date when marking paid',
+        () async {
+      final store = LedgerStore();
+      await store.addEvent(name: 'Caderno Teste', budget: 1000.0);
+      final eventId = store.events.first.id;
+
+      await store.addExpense(
+        eventId: eventId,
+        title: 'Conta de Luz',
+        amount: 200.0,
+        category: store.categories.first,
+        date: DateTime(2026, 8, 10),
+        isPaid: false,
+      );
+
+      final expense = store.events.first.expenses.first;
+      expect(expense.isPaid, isFalse);
+      expect(expense.paymentDate, isNull);
+
+      final before = DateTime.now();
+      await store.toggleExpensePaid(eventId: eventId, expenseId: expense.id);
+      final after = DateTime.now();
+
+      final paidExpense = store.events.first.expenses.first;
+      expect(paidExpense.isPaid, isTrue);
+      expect(paidExpense.paymentDate, isNotNull);
+      expect(
+        paidExpense.paymentDate!
+            .isAfter(before.subtract(const Duration(seconds: 1))),
+        isTrue,
+      );
+      expect(
+        paidExpense.paymentDate!.isBefore(after.add(const Duration(seconds: 1))),
+        isTrue,
+      );
+
+      await store.toggleExpensePaid(eventId: eventId, expenseId: expense.id);
+      final unpaidExpense = store.events.first.expenses.first;
+      expect(unpaidExpense.isPaid, isFalse);
+      expect(unpaidExpense.paymentDate, isNull);
+    });
   });
 
   group('ArchivedEventsScreen widget tests', () {
@@ -227,8 +258,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Gestão de Eventos Arquivados'), findsOneWidget);
-      expect(find.text('Nenhum evento arquivado'), findsOneWidget);
+      expect(find.text('Gestão de Cadernos Arquivados'), findsOneWidget);
+      expect(find.text('Nenhum caderno de despesas arquivado'), findsOneWidget);
     });
 
     testWidgets('Displays archived events in table', (tester) async {
@@ -240,8 +271,6 @@ void main() {
       final event = PersonalEvent(
         id: 'evt_archived_1',
         name: 'Festa de Formatura',
-        eventDate: DateTime(2026, 11, 20),
-        venue: 'Centro de Convenções',
         budget: 25000.0,
         isArchived: true,
         expenses: const [],
@@ -255,7 +284,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Festa de Formatura'), findsOneWidget);
-      expect(find.text('Centro de Convenções'), findsOneWidget);
       expect(find.text('Desarquivar'), findsOneWidget);
       expect(find.text('Excluir'), findsOneWidget);
     });
@@ -270,8 +298,6 @@ void main() {
       final event = PersonalEvent(
         id: 'evt_archived_2',
         name: 'Evento Antigo',
-        eventDate: DateTime(2025, 1, 15),
-        venue: 'Clube Velho',
         budget: 5000.0,
         isArchived: true,
         expenses: const [],
@@ -292,7 +318,10 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify confirmation dialog
-      expect(find.text('Excluir evento definitivamente?'), findsOneWidget);
+      expect(
+        find.text('Excluir caderno de despesas definitivamente?'),
+        findsOneWidget,
+      );
       expect(find.text('Cancelar'), findsOneWidget);
       expect(
         find.widgetWithText(FilledButton, 'Excluir Definitivamente'),
@@ -347,8 +376,6 @@ void importMergeTests() {
     PersonalEvent ev(String id, String name, double budget) => PersonalEvent(
           id: id,
           name: name,
-          eventDate: DateTime(2026, 1, 1),
-          venue: '',
           budget: budget,
           notes: '',
           expenses: const [],

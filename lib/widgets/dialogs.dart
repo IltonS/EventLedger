@@ -7,15 +7,11 @@ import '../theme/app_theme.dart';
 class EventFormResult {
   const EventFormResult({
     required this.name,
-    required this.eventDate,
-    required this.venue,
     required this.budget,
     required this.notes,
   });
 
   final String name;
-  final DateTime eventDate;
-  final String venue;
   final double budget;
   final String notes;
 }
@@ -23,19 +19,19 @@ class EventFormResult {
 class ExpenseFormResult {
   const ExpenseFormResult({
     required this.title,
-    required this.vendor,
     required this.amount,
     required this.category,
     required this.date,
+    this.paymentDate,
     required this.isPaid,
     required this.notes,
   });
 
   final String title;
-  final String vendor;
   final double amount;
   final ExpenseCategory category;
   final DateTime date;
+  final DateTime? paymentDate;
   final bool isPaid;
   final String notes;
 }
@@ -421,17 +417,13 @@ class _EventFormDialog extends StatefulWidget {
 class _EventFormDialogState extends State<_EventFormDialog> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
-  late final TextEditingController _venueController;
   late final TextEditingController _budgetController;
   late final TextEditingController _notesController;
-  late DateTime _selectedDate;
 
   @override
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.existing?.name ?? '');
-    _venueController =
-        TextEditingController(text: widget.existing?.venue ?? '');
     _budgetController = TextEditingController(
       text: widget.existing != null
           ? widget.existing!.budget.toStringAsFixed(2).replaceAll('.', ',')
@@ -439,39 +431,24 @@ class _EventFormDialogState extends State<_EventFormDialog> {
     );
     _notesController =
         TextEditingController(text: widget.existing?.notes ?? '');
-    _selectedDate = widget.existing?.eventDate ??
-        DateTime.now().add(const Duration(days: 14));
   }
 
   @override
   void dispose() {
     _nameController.dispose();
-    _venueController.dispose();
     _budgetController.dispose();
     _notesController.dispose();
     super.dispose();
   }
 
-  Future<void> _pickDate() async {
-    final picked = await showDatePicker(
-      context: context,
-      locale: const Locale('pt', 'BR'),
-      initialDate: _selectedDate,
-      firstDate: DateTime(2020),
-      lastDate: DateTime(2035),
-    );
-    if (picked != null) {
-      setState(() => _selectedDate = picked);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final isEditing = widget.existing != null;
-    final dateText = DateFormat.yMMMd('pt_BR').format(_selectedDate);
 
     return AlertDialog(
-      title: Text(isEditing ? 'Editar Evento' : 'Criar Evento Pessoal'),
+      title: Text(
+        isEditing ? 'Editar Caderno de Despesas' : 'Criar Caderno de Despesas',
+      ),
       content: SizedBox(
         width: 460,
         child: Form(
@@ -483,72 +460,40 @@ class _EventFormDialogState extends State<_EventFormDialog> {
               TextFormField(
                 controller: _nameController,
                 decoration: const InputDecoration(
-                  labelText: 'Nome do Evento',
+                  labelText: 'Nome do Caderno',
                   hintText: 'ex.: Aniversário de 30 anos da Maya',
                 ),
                 validator: (value) => (value == null || value.trim().isEmpty)
-                    ? 'Informe o nome do evento'
+                    ? 'Informe o nome do caderno de despesas'
                     : null,
               ),
               const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      controller: _venueController,
-                      decoration: const InputDecoration(
-                        labelText: 'Local / Espaço',
-                        hintText: 'ex.: Salão Buffet Paulista',
-                      ),
-                      validator: (value) =>
-                          (value == null || value.trim().isEmpty)
-                              ? 'Informe o local'
-                              : null,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: TextFormField(
-                      controller: _budgetController,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(
-                        labelText: 'Orçamento Previsto (R\$)',
-                        hintText: '0,00',
-                        helperText:
-                            'Deixe R\$ 0,00 para desativar metas de orçamento',
-                        prefixText: 'R\$ ',
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) return null;
-                        final parsed = _parseCurrencyInput(value);
-                        if (parsed == null || parsed < 0) {
-                          return 'Informe um orçamento válido (R\$ 0 ou maior)';
-                        }
-                        return null;
-                      },
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              InkWell(
-                onTap: _pickDate,
-                borderRadius: BorderRadius.circular(8),
-                child: InputDecorator(
-                  decoration: const InputDecoration(
-                    labelText: 'Data do Evento',
-                    suffixIcon: Icon(Icons.calendar_today_outlined, size: 16),
-                  ),
-                  child: Text(dateText),
+              TextFormField(
+                controller: _budgetController,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration: const InputDecoration(
+                  labelText: 'Orçamento Previsto (R\$)',
+                  hintText: '0,00',
+                  helperText:
+                      'Deixe R\$ 0,00 para desativar metas de orçamento',
+                  prefixText: 'R\$ ',
                 ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) return null;
+                  final parsed = _parseCurrencyInput(value);
+                  if (parsed == null || parsed < 0) {
+                    return 'Informe um orçamento válido (R\$ 0 ou maior)';
+                  }
+                  return null;
+                },
               ),
               const SizedBox(height: 14),
               TextFormField(
                 controller: _notesController,
                 maxLines: 2,
                 decoration: const InputDecoration(
-                  labelText: 'Observações do Evento',
+                  labelText: 'Observações do Caderno',
                   hintText:
                       'ex.: Quantidade estimada de convidados, horários...',
                 ),
@@ -568,14 +513,12 @@ class _EventFormDialogState extends State<_EventFormDialog> {
             Navigator.of(context).pop(
               EventFormResult(
                 name: _nameController.text.trim(),
-                eventDate: _selectedDate,
-                venue: _venueController.text.trim(),
                 budget: _parseCurrencyInput(_budgetController.text) ?? 0.0,
                 notes: _notesController.text.trim(),
               ),
             );
           },
-          child: Text(isEditing ? 'Salvar Alterações' : 'Criar Evento'),
+          child: Text(isEditing ? 'Salvar Alterações' : 'Criar Caderno'),
         ),
       ],
     );
@@ -600,11 +543,11 @@ class _ExpenseFormDialog extends StatefulWidget {
 class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _titleController;
-  late final TextEditingController _vendorController;
   late final TextEditingController _amountController;
   late final TextEditingController _notesController;
   late ExpenseCategory _category;
   late DateTime _date;
+  DateTime? _paymentDate;
   late bool _isPaid;
 
   @override
@@ -612,8 +555,6 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
     super.initState();
     _titleController =
         TextEditingController(text: widget.existing?.title ?? '');
-    _vendorController =
-        TextEditingController(text: widget.existing?.vendor ?? '');
     _amountController = TextEditingController(
       text: widget.existing != null
           ? widget.existing!.amount.toStringAsFixed(2).replaceAll('.', ',')
@@ -636,13 +577,13 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
     }
 
     _date = widget.existing?.date ?? DateTime.now();
+    _paymentDate = widget.existing?.paymentDate;
     _isPaid = widget.existing?.isPaid ?? false;
   }
 
   @override
   void dispose() {
     _titleController.dispose();
-    _vendorController.dispose();
     _amountController.dispose();
     _notesController.dispose();
     super.dispose();
@@ -661,145 +602,199 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
     }
   }
 
+  Future<void> _pickPaymentDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      locale: const Locale('pt', 'BR'),
+      initialDate: _paymentDate ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2035),
+    );
+    if (picked != null) {
+      setState(() => _paymentDate = picked);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isEditing = widget.existing != null;
     final dateText = DateFormat.yMMMd('pt_BR').format(_date);
+    final paymentDateText = _paymentDate != null
+        ? DateFormat.yMMMd('pt_BR').format(_paymentDate!)
+        : 'Não informada';
 
     return AlertDialog(
       title: Text(isEditing ? 'Editar Despesa' : 'Adicionar Despesa'),
       content: SizedBox(
         width: 480,
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextFormField(
-                controller: _titleController,
-                decoration: const InputDecoration(
-                  labelText: 'Descrição da Despesa',
-                  hintText: 'ex.: Bolo de Aniversário e Doces',
+        child: SingleChildScrollView(
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextFormField(
+                  controller: _titleController,
+                  decoration: const InputDecoration(
+                    labelText: 'Descrição da Despesa',
+                    hintText: 'ex.: Bolo de Aniversário e Doces',
+                  ),
+                  validator: (value) => (value == null || value.trim().isEmpty)
+                      ? 'Informe a descrição da despesa'
+                      : null,
                 ),
-                validator: (value) => (value == null || value.trim().isEmpty)
-                    ? 'Informe a descrição da despesa'
-                    : null,
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: DropdownButtonFormField<ExpenseCategory>(
-                      isExpanded: true,
-                      initialValue: _category,
-                      decoration: const InputDecoration(labelText: 'Categoria'),
-                      items: widget.categories
-                          .map(
-                            (cat) => DropdownMenuItem(
-                              value: cat,
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(cat.icon, size: 16, color: cat.color),
-                                  const SizedBox(width: 8),
-                                  Flexible(
-                                    child: Text(
-                                      cat.name,
-                                      overflow: TextOverflow.ellipsis,
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: DropdownButtonFormField<ExpenseCategory>(
+                        isExpanded: true,
+                        initialValue: _category,
+                        decoration:
+                            const InputDecoration(labelText: 'Categoria'),
+                        items: widget.categories
+                            .map(
+                              (cat) => DropdownMenuItem(
+                                value: cat,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(cat.icon, size: 16, color: cat.color),
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: Text(
+                                        cat.name,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (value) {
-                        if (value != null) {
-                          setState(() => _category = value);
-                        }
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: TextFormField(
-                      controller: _amountController,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(
-                        labelText: 'Valor (R\$)',
-                        prefixText: 'R\$ ',
-                      ),
-                      validator: (value) {
-                        final parsed = _parseCurrencyInput(value ?? '');
-                        if (parsed == null || parsed <= 0) {
-                          return 'Informe um valor maior que 0';
-                        }
-                        return null;
-                      },
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      controller: _vendorController,
-                      decoration: const InputDecoration(
-                        labelText: 'Fornecedor',
-                        hintText: 'ex.: Confeitaria Doce Lar',
+                            )
+                            .toList(),
+                        onChanged: (value) {
+                          if (value != null) {
+                            setState(() => _category = value);
+                          }
+                        },
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: InkWell(
-                      onTap: _pickDate,
-                      borderRadius: BorderRadius.circular(8),
-                      child: InputDecorator(
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: TextFormField(
+                        controller: _amountController,
+                        keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true),
                         decoration: const InputDecoration(
-                          labelText: 'Data da Despesa',
-                          suffixIcon:
-                              Icon(Icons.calendar_today_outlined, size: 16),
+                          labelText: 'Valor (R\$)',
+                          prefixText: 'R\$ ',
                         ),
-                        child: Text(dateText),
+                        validator: (value) {
+                          final parsed = _parseCurrencyInput(value ?? '');
+                          if (parsed == null || parsed <= 0) {
+                            return 'Informe um valor maior que 0';
+                          }
+                          return null;
+                        },
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                decoration: BoxDecoration(
-                  color: AppTheme.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                      color: AppTheme.outlineVariant.withValues(alpha: 0.5)),
+                  ],
                 ),
-                child: SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  activeThumbColor: AppTheme.primary,
-                  title: const Text(
-                    'Marcar como Pago',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-                  ),
-                  subtitle: Text(
-                    _isPaid
-                        ? 'Incluída no total já pago'
-                        : 'Contabilizada no saldo pendente a pagar',
-                    style: const TextStyle(
-                        fontSize: 12, color: AppTheme.secondary),
-                  ),
-                  value: _isPaid,
-                  onChanged: (value) => setState(() => _isPaid = value),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: InkWell(
+                        onTap: _pickDate,
+                        borderRadius: BorderRadius.circular(8),
+                        child: InputDecorator(
+                          decoration: const InputDecoration(
+                            labelText: 'Data do vencimento',
+                            suffixIcon:
+                                Icon(Icons.calendar_today_outlined, size: 16),
+                          ),
+                          child: Text(dateText),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: InkWell(
+                        onTap: _pickPaymentDate,
+                        borderRadius: BorderRadius.circular(8),
+                        child: InputDecorator(
+                          decoration: InputDecoration(
+                            labelText: 'Data do pagamento',
+                            suffixIcon: _paymentDate != null
+                                ? IconButton(
+                                    tooltip: 'Limpar data do pagamento',
+                                    icon: const Icon(Icons.close, size: 16),
+                                    onPressed: () =>
+                                        setState(() => _paymentDate = null),
+                                  )
+                                : const Icon(Icons.calendar_today_outlined,
+                                    size: 16),
+                          ),
+                          child: Text(
+                            paymentDateText,
+                            style: TextStyle(
+                              color: _paymentDate != null
+                                  ? null
+                                  : AppTheme.secondary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 14),
+                TextFormField(
+                  controller: _notesController,
+                  maxLines: 2,
+                  decoration: const InputDecoration(
+                    labelText: 'Observações da despesa',
+                    hintText:
+                        'ex.: Parcelamento, número do boleto, detalhes...',
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: AppTheme.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                        color: AppTheme.outlineVariant.withValues(alpha: 0.5)),
+                  ),
+                  child: SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    activeThumbColor: AppTheme.primary,
+                    title: const Text(
+                      'Marcar como Pago',
+                      style:
+                          TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(
+                      _isPaid
+                          ? 'Incluída no total já pago'
+                          : 'Contabilizada no saldo pendente a pagar',
+                      style: const TextStyle(
+                          fontSize: 12, color: AppTheme.secondary),
+                    ),
+                    value: _isPaid,
+                    onChanged: (value) => setState(() {
+                      _isPaid = value;
+                      if (value) {
+                        _paymentDate ??= DateTime.now();
+                      }
+                    }),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -814,10 +809,10 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
             Navigator.of(context).pop(
               ExpenseFormResult(
                 title: _titleController.text.trim(),
-                vendor: _vendorController.text.trim(),
                 amount: _parseCurrencyInput(_amountController.text)!,
                 category: _category,
                 date: _date,
+                paymentDate: _paymentDate,
                 isPaid: _isPaid,
                 notes: _notesController.text.trim(),
               ),

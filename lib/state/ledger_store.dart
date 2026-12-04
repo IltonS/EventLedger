@@ -272,16 +272,12 @@ class LedgerStore extends ChangeNotifier {
 
   Future<void> addEvent({
     required String name,
-    required DateTime eventDate,
-    required String venue,
     required double budget,
     String notes = '',
   }) async {
     final newEvent = PersonalEvent(
       id: 'evt_${DateTime.now().microsecondsSinceEpoch}',
       name: name.trim(),
-      eventDate: eventDate,
-      venue: venue.trim(),
       budget: budget,
       notes: notes.trim(),
       expenses: const [],
@@ -344,20 +340,20 @@ class LedgerStore extends ChangeNotifier {
   Future<void> addExpense({
     required String eventId,
     required String title,
-    required String vendor,
     required double amount,
     required ExpenseCategory category,
     required DateTime date,
+    DateTime? paymentDate,
     required bool isPaid,
     String notes = '',
   }) async {
     final newExpense = ExpenseItem(
       id: 'exp_${DateTime.now().microsecondsSinceEpoch}',
       title: title.trim(),
-      vendor: vendor.trim(),
       amount: amount,
       category: category,
       date: date,
+      paymentDate: paymentDate,
       isPaid: isPaid,
       notes: notes.trim(),
     );
@@ -404,7 +400,11 @@ class LedgerStore extends ChangeNotifier {
             expenses: [
               for (final item in event.expenses)
                 if (item.id == expenseId)
-                  item.copyWith(isPaid: !item.isPaid)
+                  item.copyWith(
+                    isPaid: !item.isPaid,
+                    paymentDate: !item.isPaid ? DateTime.now() : null,
+                    clearPaymentDate: item.isPaid,
+                  )
                 else
                   item,
             ],

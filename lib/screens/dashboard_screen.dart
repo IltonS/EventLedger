@@ -25,9 +25,9 @@ class DashboardScreen extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Arquivar Evento'),
+        title: const Text('Arquivar Caderno de Despesas'),
         content: Text(
-          'Deseja arquivar o evento "$eventName"? Ele deixará de ser exibido no painel de despesas e nos cálculos do dashboard.',
+          'Deseja arquivar o caderno de despesas "$eventName"? Ele deixará de ser exibido no painel de despesas e nos cálculos do dashboard.',
         ),
         actions: [
           OutlinedButton(
@@ -47,7 +47,7 @@ class DashboardScreen extends StatelessWidget {
       if (context.mounted) {
         showAppSnackBar(
           context,
-          message: 'Evento "$eventName" arquivado com sucesso.',
+          message: 'Caderno de despesas "$eventName" arquivado com sucesso.',
           actionLabel: 'Desfazer',
           onAction: () => store.unarchiveEvent(eventId),
         );
@@ -58,7 +58,6 @@ class DashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final currency = NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$');
-    final dateFmt = DateFormat.yMMMd('pt_BR');
     final totalBudget = store.totalBudgetAllEvents;
     final totalSpent = store.totalSpentAllEvents;
     final totalPaid = store.totalPaidAllEvents;
@@ -100,7 +99,6 @@ class DashboardScreen extends StatelessWidget {
                       child: _buildEventsCard(
                         context: context,
                         currency: currency,
-                        dateFmt: dateFmt,
                         isMobile: false,
                       ),
                     ),
@@ -121,7 +119,6 @@ class DashboardScreen extends StatelessWidget {
                     _buildEventsCard(
                       context: context,
                       currency: currency,
-                      dateFmt: dateFmt,
                       isMobile: isMobile,
                     ),
                     const SizedBox(height: 20),
@@ -152,7 +149,7 @@ class DashboardScreen extends StatelessWidget {
         label: 'Total de Despesas',
         value: currency.format(totalSpent),
         detail:
-            '${store.totalExpenseCount} itens em ${store.events.length} eventos',
+            '${store.totalExpenseCount} itens em ${store.events.length} cadernos de despesas',
         icon: Icons.payments_outlined,
         iconColor: AppTheme.secondary,
         iconBgColor: AppTheme.surfaceContainerHigh,
@@ -232,7 +229,6 @@ class DashboardScreen extends StatelessWidget {
   Widget _buildEventsCard({
     required BuildContext context,
     required NumberFormat currency,
-    required DateFormat dateFmt,
     required bool isMobile,
   }) {
     return Card(
@@ -248,7 +244,7 @@ class DashboardScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Resumo dos Eventos',
+                      'Resumo dos Cadernos de Despesas',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
@@ -269,7 +265,7 @@ class DashboardScreen extends StatelessWidget {
                 FilledButton.tonalIcon(
                   onPressed: onCreateEvent,
                   icon: const Icon(Icons.add, size: 16),
-                  label: const Text('Criar Evento'),
+                  label: const Text('Criar Caderno'),
                   style: FilledButton.styleFrom(
                     backgroundColor: AppTheme.surfaceContainerLow,
                     foregroundColor: AppTheme.primary,
@@ -303,7 +299,7 @@ class DashboardScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 14),
                       const Text(
-                        'Nenhum evento pessoal criado ainda.',
+                        'Nenhum caderno de despesas criado ainda.',
                         style: TextStyle(
                           color: AppTheme.secondary,
                           fontSize: 13,
@@ -312,7 +308,7 @@ class DashboardScreen extends StatelessWidget {
                       const SizedBox(height: 14),
                       FilledButton(
                         onPressed: onCreateEvent,
-                        child: const Text('Criar Primeiro Evento'),
+                        child: const Text('Criar Primeiro Caderno'),
                       ),
                     ],
                   ),
@@ -331,7 +327,6 @@ class DashboardScreen extends StatelessWidget {
                     context: context,
                     event: event,
                     currency: currency,
-                    dateFmt: dateFmt,
                   );
                 },
               )
@@ -359,8 +354,7 @@ class DashboardScreen extends StatelessWidget {
                       color: AppTheme.secondary,
                     ),
                     columns: [
-                      const DataColumn(label: Text('EVENTO')),
-                      const DataColumn(label: Text('DATA')),
+                      const DataColumn(label: Text('CADERNO DE DESPESAS')),
                       if (store.hasAnyEventWithBudget)
                         const DataColumn(
                           label: Text('ORÇAMENTO'),
@@ -402,38 +396,15 @@ class DashboardScreen extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(width: 10),
-                                Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      event.name,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 13.5,
-                                        color: AppTheme.onSurface,
-                                      ),
-                                    ),
-                                    if (event.venue.isNotEmpty)
-                                      Text(
-                                        event.venue,
-                                        style: const TextStyle(
-                                          fontSize: 11.5,
-                                          color: AppTheme.secondary,
-                                        ),
-                                      ),
-                                  ],
+                                Text(
+                                  event.name,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13.5,
+                                    color: AppTheme.onSurface,
+                                  ),
                                 ),
                               ],
-                            ),
-                          ),
-                          DataCell(
-                            Text(
-                              dateFmt.format(event.eventDate),
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: AppTheme.onSurfaceVariant,
-                              ),
                             ),
                           ),
                           if (store.hasAnyEventWithBudget)
@@ -482,7 +453,7 @@ class DashboardScreen extends StatelessWidget {
                           ),
                           DataCell(
                             IconButton(
-                              tooltip: 'Arquivar evento',
+                              tooltip: 'Arquivar caderno de despesas',
                               icon: const Icon(
                                 Icons.archive_outlined,
                                 size: 18,
@@ -511,7 +482,6 @@ class DashboardScreen extends StatelessWidget {
     required BuildContext context,
     required PersonalEvent event,
     required NumberFormat currency,
-    required DateFormat dateFmt,
   }) {
     return InkWell(
       onTap: () => store.selectEvent(event.id),
@@ -550,32 +520,7 @@ class DashboardScreen extends StatelessWidget {
                 ),
               ],
             ),
-            Row(
-              children: [
-                const Icon(Icons.calendar_today_outlined,
-                    size: 13, color: AppTheme.secondary),
-                const SizedBox(width: 4),
-                Text(
-                  dateFmt.format(event.eventDate),
-                  style:
-                      const TextStyle(fontSize: 12, color: AppTheme.secondary),
-                ),
-                if (event.venue.isNotEmpty) ...[
-                  const Text(' · ',
-                      style: TextStyle(color: AppTheme.secondary)),
-                  Flexible(
-                    child: Text(
-                      event.venue,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 12, color: AppTheme.secondary),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(

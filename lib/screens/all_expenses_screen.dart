@@ -35,9 +35,9 @@ class _AllExpensesScreenState extends State<AllExpensesScreen> {
         if (_searchQuery.trim().isNotEmpty) {
           final q = _searchQuery.toLowerCase();
           final matchTitle = item.title.toLowerCase().contains(q);
-          final matchVendor = item.vendor.toLowerCase().contains(q);
+          final matchNotes = item.notes.toLowerCase().contains(q);
           final matchEvent = event.name.toLowerCase().contains(q);
-          if (!matchTitle && !matchVendor && !matchEvent) continue;
+          if (!matchTitle && !matchNotes && !matchEvent) continue;
         }
         rows.add((event: event, item: item));
       }
@@ -187,7 +187,7 @@ class _AllExpensesScreenState extends State<AllExpensesScreen> {
                         TextField(
                           onChanged: (v) => setState(() => _searchQuery = v),
                           decoration: const InputDecoration(
-                            hintText: 'Buscar despesa ou evento...',
+                            hintText: 'Buscar despesa ou caderno de despesas...',
                             prefixIcon: Icon(Icons.search, size: 18),
                             isDense: true,
                           ),
@@ -327,9 +327,10 @@ class _AllExpensesScreenState extends State<AllExpensesScreen> {
                           columns: const [
                             DataColumn(label: Text('SITUAÇÃO')),
                             DataColumn(label: Text('DESPESA')),
-                            DataColumn(label: Text('EVENTO')),
+                            DataColumn(label: Text('CADERNO DE DESPESAS')),
                             DataColumn(label: Text('CATEGORIA')),
-                            DataColumn(label: Text('DATA')),
+                            DataColumn(label: Text('VENCIMENTO')),
+                            DataColumn(label: Text('PAGAMENTO')),
                             DataColumn(label: Text('VALOR'), numeric: true),
                           ],
                           rows: rows.map((entry) {
@@ -392,9 +393,11 @@ class _AllExpensesScreenState extends State<AllExpensesScreen> {
                                               : null,
                                         ),
                                       ),
-                                      if (entry.item.vendor.isNotEmpty)
+                                      if (entry.item.notes.isNotEmpty)
                                         Text(
-                                          entry.item.vendor,
+                                          entry.item.notes,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(
                                             fontSize: 11.5,
                                             color: AppTheme.secondary,
@@ -457,6 +460,19 @@ class _AllExpensesScreenState extends State<AllExpensesScreen> {
                                     style: const TextStyle(
                                       fontSize: 12.5,
                                       color: AppTheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ),
+                                DataCell(
+                                  Text(
+                                    entry.item.paymentDate != null
+                                        ? dateFmt.format(entry.item.paymentDate!)
+                                        : '—',
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      color: entry.item.paymentDate != null
+                                          ? AppTheme.onSurfaceVariant
+                                          : AppTheme.secondary,
                                     ),
                                   ),
                                 ),
@@ -602,7 +618,9 @@ class _AllExpensesScreenState extends State<AllExpensesScreen> {
                 ],
               ),
               Text(
-                dateFmt.format(entry.item.date),
+                entry.item.paymentDate != null
+                    ? 'Venc.: ${dateFmt.format(entry.item.date)} · Pag.: ${dateFmt.format(entry.item.paymentDate!)}'
+                    : 'Venc.: ${dateFmt.format(entry.item.date)}',
                 style: const TextStyle(
                   fontSize: 11.5,
                   color: AppTheme.secondary,

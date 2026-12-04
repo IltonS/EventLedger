@@ -67,8 +67,6 @@ class _MoneypadHomeScreenState extends State<MoneypadHomeScreen> {
     if (result == null) return;
     await _store.addEvent(
       name: result.name,
-      eventDate: result.eventDate,
-      venue: result.venue,
       budget: result.budget,
       notes: result.notes,
     );
@@ -228,7 +226,7 @@ class _MoneypadHomeScreenState extends State<MoneypadHomeScreen> {
             ],
             Text(
               isEventDetail
-                  ? (_store.selectedEvent?.name ?? 'Detalhes do Evento')
+                  ? (_store.selectedEvent?.name ?? 'Detalhes do Caderno')
                   : 'Moneypad',
               style: const TextStyle(
                 fontSize: 17,
@@ -250,7 +248,7 @@ class _MoneypadHomeScreenState extends State<MoneypadHomeScreen> {
             onPressed: () => _handleExport(context),
           ),
           IconButton(
-            tooltip: 'Novo Evento',
+            tooltip: 'Novo Caderno de Despesas',
             icon:
                 const Icon(Icons.add_circle, color: AppTheme.primary, size: 26),
             onPressed: () => _handleCreateEvent(context),
@@ -353,7 +351,7 @@ class _DesktopTopBar extends StatelessWidget {
       case WorkspaceView.archivedEvents:
         return 'Espaço de Trabalho';
       case WorkspaceView.eventDetail:
-        return 'Eventos Pessoais';
+        return 'Cadernos de Despesas';
     }
   }
 
@@ -366,9 +364,9 @@ class _DesktopTopBar extends StatelessWidget {
       case WorkspaceView.categories:
         return 'Gestão de Categorias';
       case WorkspaceView.archivedEvents:
-        return 'Eventos Arquivados';
+        return 'Cadernos Arquivados';
       case WorkspaceView.eventDetail:
-        return store.selectedEvent?.name ?? 'Evento';
+        return store.selectedEvent?.name ?? 'Caderno de Despesas';
     }
   }
 
@@ -445,7 +443,7 @@ class _DesktopTopBar extends StatelessWidget {
           FilledButton.icon(
             onPressed: onCreateEvent,
             icon: const Icon(Icons.add, size: 18),
-            label: Text(isTablet ? 'Novo' : 'Novo Evento'),
+            label: Text(isTablet ? 'Novo' : 'Novo Caderno'),
           ),
         ],
       ),

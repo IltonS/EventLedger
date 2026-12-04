@@ -31,9 +31,8 @@ class _ArchivedEventsScreenState extends State<ArchivedEventsScreen> {
     final q = _searchQuery.toLowerCase();
     return archived.where((e) {
       final matchName = e.name.toLowerCase().contains(q);
-      final matchVenue = e.venue.toLowerCase().contains(q);
       final matchNotes = e.notes.toLowerCase().contains(q);
-      return matchName || matchVenue || matchNotes;
+      return matchName || matchNotes;
     }).toList();
   }
 
@@ -42,8 +41,8 @@ class _ArchivedEventsScreenState extends State<ArchivedEventsScreen> {
     if (!mounted) return;
     showAppSnackBar(
       context,
-      message: 'Evento "${event.name}" desarquivado com sucesso.',
-      actionLabel: 'Ver Evento',
+      message: 'Caderno de despesas "${event.name}" desarquivado com sucesso.',
+      actionLabel: 'Ver Caderno',
       onAction: () => widget.store.selectEvent(event.id),
     );
   }
@@ -52,7 +51,7 @@ class _ArchivedEventsScreenState extends State<ArchivedEventsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Excluir evento definitivamente?'),
+        title: const Text('Excluir caderno de despesas definitivamente?'),
         content: SizedBox(
           width: 440,
           child: Column(
@@ -60,12 +59,12 @@ class _ArchivedEventsScreenState extends State<ArchivedEventsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Tem certeza que deseja remover definitivamente o evento "${event.name}"?',
+                'Tem certeza que deseja remover definitivamente o caderno de despesas "${event.name}"?',
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 12),
               Text(
-                'Esta ação é irreversível. O evento e todas as suas ${event.expenses.length} despesas associadas serão excluídos permanentemente.',
+                'Esta ação é irreversível. O caderno de despesas e todas as suas ${event.expenses.length} despesas associadas serão excluídos permanentemente.',
                 style: const TextStyle(color: AppTheme.inkSecondary),
               ),
             ],
@@ -92,7 +91,7 @@ class _ArchivedEventsScreenState extends State<ArchivedEventsScreen> {
       if (!mounted) return;
       showAppSnackBar(
         context,
-        message: 'Evento "${event.name}" excluído definitivamente.',
+        message: 'Caderno de despesas "${event.name}" excluído definitivamente.',
       );
     }
   }
@@ -100,7 +99,6 @@ class _ArchivedEventsScreenState extends State<ArchivedEventsScreen> {
   @override
   Widget build(BuildContext context) {
     final currency = NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$');
-    final dateFmt = DateFormat.yMMMd('pt_BR');
     final archivedEvents = widget.store.archivedEvents;
     final filtered = _filteredEvents;
 
@@ -138,7 +136,7 @@ class _ArchivedEventsScreenState extends State<ArchivedEventsScreen> {
                 SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'Eventos arquivados são mantidos para histórico e consulta, mas não entram nos cálculos de KPIs, totais ou orçamentos do painel principal.',
+                    'Cadernos de despesas arquivados são mantidos para histórico e consulta, mas não entram nos cálculos de KPIs, totais ou orçamentos do painel principal.',
                     style: TextStyle(
                       fontSize: 13,
                       color: AppTheme.secondary,
@@ -164,7 +162,7 @@ class _ArchivedEventsScreenState extends State<ArchivedEventsScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'Gestão de Eventos Arquivados',
+                            'Gestão de Cadernos Arquivados',
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
@@ -174,8 +172,8 @@ class _ArchivedEventsScreenState extends State<ArchivedEventsScreen> {
                           const SizedBox(height: 4),
                           Text(
                             archivedEvents.isEmpty
-                                ? 'Nenhum evento arquivado no momento'
-                                : '${archivedEvents.length} ${archivedEvents.length == 1 ? 'evento arquivado' : 'eventos arquivados'} · ${currency.format(totalSpentArchived)} em $totalExpensesArchived despesas',
+                                ? 'Nenhum caderno de despesas arquivado no momento'
+                                : '${archivedEvents.length} ${archivedEvents.length == 1 ? 'caderno arquivado' : 'cadernos arquivados'} · ${currency.format(totalSpentArchived)} em $totalExpensesArchived despesas',
                             style: const TextStyle(
                               fontSize: 13,
                               color: AppTheme.inkMuted,
@@ -190,7 +188,7 @@ class _ArchivedEventsScreenState extends State<ArchivedEventsScreen> {
                           child: TextField(
                             controller: _searchController,
                             decoration: InputDecoration(
-                              hintText: 'Buscar evento ou local...',
+                              hintText: 'Buscar caderno...',
                               prefixIcon: const Icon(Icons.search, size: 20),
                               suffixIcon: _searchQuery.isNotEmpty
                                   ? IconButton(
@@ -232,7 +230,7 @@ class _ArchivedEventsScreenState extends State<ArchivedEventsScreen> {
                             ),
                             const SizedBox(height: 16),
                             const Text(
-                              'Nenhum evento arquivado',
+                              'Nenhum caderno de despesas arquivado',
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
@@ -243,7 +241,7 @@ class _ArchivedEventsScreenState extends State<ArchivedEventsScreen> {
                             const SizedBox(
                               width: 420,
                               child: Text(
-                                'Eventos arquivados a partir dos detalhes do evento ou do painel serão listados aqui para consulta, desarquivamento ou exclusão permanente.',
+                                'Cadernos arquivados a partir dos detalhes do caderno ou do painel serão listados aqui para consulta, desarquivamento ou exclusão permanente.',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: 13,
@@ -262,7 +260,7 @@ class _ArchivedEventsScreenState extends State<ArchivedEventsScreen> {
                         child: Column(
                           children: [
                             const Text(
-                              'Nenhum evento corresponde à busca realizada.',
+                              'Nenhum caderno de despesas corresponde à busca realizada.',
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppTheme.inkMuted,
@@ -294,9 +292,7 @@ class _ArchivedEventsScreenState extends State<ArchivedEventsScreen> {
                           color: AppTheme.inkMuted,
                         ),
                         columns: const [
-                          DataColumn(label: Text('Evento')),
-                          DataColumn(label: Text('Data')),
-                          DataColumn(label: Text('Local')),
+                          DataColumn(label: Text('Caderno de despesas')),
                           DataColumn(label: Text('Orçamento'), numeric: true),
                           DataColumn(label: Text('Total Gasto'), numeric: true),
                           DataColumn(label: Text('Despesas')),
@@ -332,17 +328,6 @@ class _ArchivedEventsScreenState extends State<ArchivedEventsScreen> {
                                           ),
                                         ),
                                     ],
-                                  ),
-                                ),
-                              ),
-                              DataCell(Text(dateFmt.format(event.eventDate))),
-                              DataCell(
-                                Text(
-                                  event.venue.isNotEmpty ? event.venue : '—',
-                                  style: TextStyle(
-                                    color: event.venue.isNotEmpty
-                                        ? AppTheme.inkSecondary
-                                        : AppTheme.inkMuted,
                                   ),
                                 ),
                               ),
