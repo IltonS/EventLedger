@@ -145,6 +145,7 @@ class ExpenseItem {
     required this.date,
     required this.isPaid,
     this.paymentDate,
+    this.paidTo = '',
     this.notes = '',
   });
 
@@ -155,6 +156,7 @@ class ExpenseItem {
   final DateTime date;
   final DateTime? paymentDate;
   final bool isPaid;
+  final String paidTo;
   final String notes;
 
   ExpenseItem copyWith({
@@ -166,6 +168,7 @@ class ExpenseItem {
     DateTime? paymentDate,
     bool clearPaymentDate = false,
     bool? isPaid,
+    String? paidTo,
     String? notes,
   }) {
     return ExpenseItem(
@@ -177,6 +180,7 @@ class ExpenseItem {
       paymentDate:
           clearPaymentDate ? null : (paymentDate ?? this.paymentDate),
       isPaid: isPaid ?? this.isPaid,
+      paidTo: paidTo ?? this.paidTo,
       notes: notes ?? this.notes,
     );
   }
@@ -189,6 +193,7 @@ class ExpenseItem {
         'date': date.toIso8601String(),
         'paymentDate': paymentDate?.toIso8601String(),
         'isPaid': isPaid,
+        'paidTo': paidTo,
         'notes': notes,
       };
 
@@ -206,6 +211,7 @@ class ExpenseItem {
             ? DateTime.tryParse(json['paymentDate'] as String)
             : null,
         isPaid: (json['isPaid'] as bool?) ?? false,
+        paidTo: (json['paidTo'] as String?) ?? '',
         notes: (json['notes'] as String?) ?? '',
       );
 }

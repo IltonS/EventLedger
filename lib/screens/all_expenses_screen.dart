@@ -22,7 +22,7 @@ class _AllExpensesScreenState extends State<AllExpensesScreen> {
   @override
   Widget build(BuildContext context) {
     final currency = NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$');
-    final dateFmt = DateFormat.yMMMd('pt_BR');
+    final dateFmt = DateFormat('dd/MM/yyyy', 'pt_BR');
 
     final rows = <({PersonalEvent event, ExpenseItem item})>[];
     for (final event in widget.store.events) {
@@ -35,9 +35,12 @@ class _AllExpensesScreenState extends State<AllExpensesScreen> {
         if (_searchQuery.trim().isNotEmpty) {
           final q = _searchQuery.toLowerCase();
           final matchTitle = item.title.toLowerCase().contains(q);
+          final matchPaidTo = item.paidTo.toLowerCase().contains(q);
           final matchNotes = item.notes.toLowerCase().contains(q);
           final matchEvent = event.name.toLowerCase().contains(q);
-          if (!matchTitle && !matchNotes && !matchEvent) continue;
+          if (!matchTitle && !matchPaidTo && !matchNotes && !matchEvent) {
+            continue;
+          }
         }
         rows.add((event: event, item: item));
       }
@@ -313,8 +316,8 @@ class _AllExpensesScreenState extends State<AllExpensesScreen> {
                           ),
                         ),
                         child: DataTable(
-                          horizontalMargin: 0,
-                          columnSpacing: 22,
+                          horizontalMargin: 8,
+                          columnSpacing: 16,
                           headingRowColor: WidgetStateProperty.all(
                             AppTheme.surfaceContainerLow,
                           ),
@@ -327,6 +330,7 @@ class _AllExpensesScreenState extends State<AllExpensesScreen> {
                           columns: const [
                             DataColumn(label: Text('SITUAÇÃO')),
                             DataColumn(label: Text('DESPESA')),
+                            DataColumn(label: Text('PAGO A')),
                             DataColumn(label: Text('CADERNO DE DESPESAS')),
                             DataColumn(label: Text('CATEGORIA')),
                             DataColumn(label: Text('VENCIMENTO')),
@@ -404,6 +408,19 @@ class _AllExpensesScreenState extends State<AllExpensesScreen> {
                                           ),
                                         ),
                                     ],
+                                  ),
+                                ),
+                                DataCell(
+                                  Text(
+                                    entry.item.paidTo.isNotEmpty
+                                        ? entry.item.paidTo
+                                        : '—',
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      color: entry.item.paidTo.isNotEmpty
+                                          ? AppTheme.onSurfaceVariant
+                                          : AppTheme.secondary,
+                                    ),
                                   ),
                                 ),
                                 DataCell(
@@ -555,6 +572,19 @@ class _AllExpensesScreenState extends State<AllExpensesScreen> {
                         ),
                       ),
                     ),
+                    if (entry.item.paidTo.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(
+                          'Pago a: ${entry.item.paidTo}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: AppTheme.secondary,
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),

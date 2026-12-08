@@ -36,8 +36,9 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
       if (_searchQuery.trim().isNotEmpty) {
         final q = _searchQuery.toLowerCase();
         final matchTitle = item.title.toLowerCase().contains(q);
+        final matchPaidTo = item.paidTo.toLowerCase().contains(q);
         final matchNotes = item.notes.toLowerCase().contains(q);
-        if (!matchTitle && !matchNotes) return false;
+        if (!matchTitle && !matchPaidTo && !matchNotes) return false;
       }
       return true;
     }).toList();
@@ -47,6 +48,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     final result = await showExpenseFormDialog(
       context,
       categories: widget.store.categories,
+      paidToSuggestions: widget.store.paidToSuggestions,
     );
     if (result == null) return;
     await widget.store.addExpense(
@@ -57,6 +59,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
       date: result.date,
       paymentDate: result.paymentDate,
       isPaid: result.isPaid,
+      paidTo: result.paidTo,
       notes: result.notes,
     );
   }
@@ -66,6 +69,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
       context,
       existing: item,
       categories: widget.store.categories,
+      paidToSuggestions: widget.store.paidToSuggestions,
     );
     if (result == null) return;
     await widget.store.updateExpense(
@@ -78,6 +82,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
         paymentDate: result.paymentDate,
         clearPaymentDate: result.paymentDate == null,
         isPaid: result.isPaid,
+        paidTo: result.paidTo,
         notes: result.notes,
       ),
     );
@@ -202,7 +207,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final currency = NumberFormat.currency(locale: 'pt_BR', symbol: 'R\$');
-    final dateFmt = DateFormat.yMMMd('pt_BR');
+    final dateFmt = DateFormat('dd/MM/yyyy', 'pt_BR');
     final event = widget.event;
     final filtered = _filteredExpenses;
 
@@ -296,12 +301,12 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
               const SizedBox(height: 20),
 
               // Content Area: Expenses Table/Cards + Category chart
-              if (!isMobile && !isTablet)
+              if (constraints.maxWidth >= 1320)
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      flex: 3,
+                      flex: 7,
                       child: _buildExpenseTableCard(
                         context: context,
                         event: event,
@@ -313,7 +318,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                     ),
                     const SizedBox(width: 20),
                     Expanded(
-                      flex: 2,
+                      flex: 3,
                       child: CategoryExpenseChartCard(
                         categoryTotals: event.categoryTotals,
                         totalSpent: event.totalSpent,
@@ -870,6 +875,16 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                                           : null,
                                     ),
                                   ),
+                                  if (item.paidTo.isNotEmpty)
+                                    Text(
+                                      'Pago a: ${item.paidTo}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 11.5,
+                                        color: AppTheme.secondary,
+                                      ),
+                                    ),
                                   if (item.notes.isNotEmpty)
                                     Text(
                                       item.notes,
@@ -989,8 +1004,8 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                     ),
                   ),
                   child: DataTable(
-                    horizontalMargin: 0,
-                    columnSpacing: 22,
+                    horizontalMargin: 8,
+                    columnSpacing: 16,
                     headingRowColor: WidgetStateProperty.all(
                       AppTheme.surfaceContainerLow,
                     ),
@@ -1003,6 +1018,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                     columns: const [
                       DataColumn(label: Text('SITUAÇÃO')),
                       DataColumn(label: Text('DESPESA')),
+                      DataColumn(label: Text('PAGO A')),
                       DataColumn(label: Text('CATEGORIA')),
                       DataColumn(label: Text('VENCIMENTO')),
                       DataColumn(label: Text('PAGAMENTO')),
@@ -1079,6 +1095,17 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                             ),
                           ),
                           DataCell(
+                            Text(
+                              item.paidTo.isNotEmpty ? item.paidTo : '—',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                color: item.paidTo.isNotEmpty
+                                    ? AppTheme.onSurfaceVariant
+                                    : AppTheme.secondary,
+                              ),
+                            ),
+                          ),
+                          DataCell(
                             Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
@@ -1138,6 +1165,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                               children: [
                                 IconButton(
                                   tooltip: 'Editar Despesa',
+                                  visualDensity: VisualDensity.compact,
                                   icon: const Icon(
                                     Icons.edit_outlined,
                                     size: 18,
@@ -1147,6 +1175,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                                 ),
                                 IconButton(
                                   tooltip: 'Excluir Despesa',
+                                  visualDensity: VisualDensity.compact,
                                   icon: const Icon(
                                     Icons.delete_outline,
                                     size: 18,

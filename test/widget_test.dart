@@ -80,6 +80,7 @@ void main() {
             date: DateTime(2026, 5, 10),
             paymentDate: DateTime(2026, 5, 12),
             isPaid: true,
+            paidTo: 'Confeitaria Central',
             notes: 'Pago via Pix',
           ),
         ],
@@ -95,6 +96,7 @@ void main() {
       expect(decoded.expenses.length, 1);
       expect(decoded.expenses.first.amount, 450.0);
       expect(decoded.expenses.first.paymentDate, DateTime(2026, 5, 12));
+      expect(decoded.expenses.first.paidTo, 'Confeitaria Central');
       expect(decoded.expenses.first.notes, 'Pago via Pix');
     });
   });
@@ -241,6 +243,58 @@ void main() {
       final unpaidExpense = store.events.first.expenses.first;
       expect(unpaidExpense.isPaid, isFalse);
       expect(unpaidExpense.paymentDate, isNull);
+    });
+
+    test('paidToSuggestions returns deduplicated sorted payees across events',
+        () async {
+      final store = LedgerStore();
+      await store.addEvent(name: 'Caderno A', budget: 1000.0);
+      final eventA = store.events.first.id;
+      await store.addEvent(name: 'Caderno B', budget: 1000.0);
+      final eventB = store.events.first.id;
+
+      await store.addExpense(
+        eventId: eventA,
+        title: 'Item 1',
+        amount: 100.0,
+        category: store.categories.first,
+        date: DateTime(2026, 8, 1),
+        isPaid: false,
+        paidTo: 'Mercado Central',
+      );
+      await store.addExpense(
+        eventId: eventA,
+        title: 'Item 2',
+        amount: 50.0,
+        category: store.categories.first,
+        date: DateTime(2026, 8, 2),
+        isPaid: false,
+        paidTo: '',
+      );
+      await store.addExpense(
+        eventId: eventB,
+        title: 'Item 3',
+        amount: 200.0,
+        category: store.categories.first,
+        date: DateTime(2026, 8, 3),
+        isPaid: true,
+        paidTo: 'mercado central',
+      );
+      await store.addExpense(
+        eventId: eventB,
+        title: 'Item 4',
+        amount: 80.0,
+        category: store.categories.first,
+        date: DateTime(2026, 8, 4),
+        isPaid: true,
+        paidTo: 'Ana Silva',
+      );
+      await store.archiveEvent(eventB);
+
+      expect(
+        store.paidToSuggestions,
+        ['Ana Silva', 'mercado central'],
+      );
     });
   });
 

@@ -337,6 +337,20 @@ class LedgerStore extends ChangeNotifier {
     await _persist();
   }
 
+  List<String> get paidToSuggestions {
+    final seen = <String, String>{};
+    for (final event in _events) {
+      for (final item in event.expenses) {
+        final trimmed = item.paidTo.trim();
+        if (trimmed.isEmpty) continue;
+        seen.putIfAbsent(trimmed.toLowerCase(), () => trimmed);
+      }
+    }
+    final list = seen.values.toList()
+      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    return list;
+  }
+
   Future<void> addExpense({
     required String eventId,
     required String title,
@@ -345,6 +359,7 @@ class LedgerStore extends ChangeNotifier {
     required DateTime date,
     DateTime? paymentDate,
     required bool isPaid,
+    String paidTo = '',
     String notes = '',
   }) async {
     final newExpense = ExpenseItem(
@@ -355,6 +370,7 @@ class LedgerStore extends ChangeNotifier {
       date: date,
       paymentDate: paymentDate,
       isPaid: isPaid,
+      paidTo: paidTo.trim(),
       notes: notes.trim(),
     );
 

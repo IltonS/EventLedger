@@ -24,6 +24,7 @@ class ExpenseFormResult {
     required this.date,
     this.paymentDate,
     required this.isPaid,
+    required this.paidTo,
     required this.notes,
   });
 
@@ -33,6 +34,7 @@ class ExpenseFormResult {
   final DateTime date;
   final DateTime? paymentDate;
   final bool isPaid;
+  final String paidTo;
   final String notes;
 }
 
@@ -132,6 +134,7 @@ Future<ExpenseFormResult?> showExpenseFormDialog(
   BuildContext context, {
   ExpenseItem? existing,
   required List<ExpenseCategory> categories,
+  List<String> paidToSuggestions = const [],
 }) {
   final isMobile = MediaQuery.sizeOf(context).width < 600;
   if (isMobile) {
@@ -162,6 +165,7 @@ Future<ExpenseFormResult?> showExpenseFormDialog(
               _ExpenseFormDialog(
                 existing: existing,
                 categories: categories,
+                paidToSuggestions: paidToSuggestions,
                 isBottomSheet: true,
               ),
             ],
@@ -176,6 +180,7 @@ Future<ExpenseFormResult?> showExpenseFormDialog(
     builder: (context) => _ExpenseFormDialog(
       existing: existing,
       categories: categories,
+      paidToSuggestions: paidToSuggestions,
     ),
   );
 }
@@ -529,11 +534,13 @@ class _ExpenseFormDialog extends StatefulWidget {
   const _ExpenseFormDialog({
     this.existing,
     required this.categories,
+    this.paidToSuggestions = const [],
     this.isBottomSheet = false,
   });
 
   final ExpenseItem? existing;
   final List<ExpenseCategory> categories;
+  final List<String> paidToSuggestions;
   final bool isBottomSheet;
 
   @override
@@ -545,6 +552,7 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
   late final TextEditingController _titleController;
   late final TextEditingController _amountController;
   late final TextEditingController _notesController;
+  TextEditingController? _paidToFieldController;
   late ExpenseCategory _category;
   late DateTime _date;
   DateTime? _paymentDate;
@@ -750,6 +758,37 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
                   ],
                 ),
                 const SizedBox(height: 14),
+                Autocomplete<String>(
+                  initialValue: TextEditingValue(
+                    text: widget.existing?.paidTo ?? '',
+                  ),
+                  optionsBuilder: (textEditingValue) {
+                    final query = textEditingValue.text.trim().toLowerCase();
+                    if (query.isEmpty) {
+                      return widget.paidToSuggestions;
+                    }
+                    return widget.paidToSuggestions.where(
+                      (option) => option.toLowerCase().contains(query),
+                    );
+                  },
+                  fieldViewBuilder: (
+                    context,
+                    textEditingController,
+                    focusNode,
+                    onFieldSubmitted,
+                  ) {
+                    _paidToFieldController = textEditingController;
+                    return TextFormField(
+                      controller: textEditingController,
+                      focusNode: focusNode,
+                      decoration: const InputDecoration(
+                        labelText: 'Pago a',
+                        hintText: 'ex.: Mercado Central, João Silva...',
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 14),
                 TextFormField(
                   controller: _notesController,
                   maxLines: 2,
@@ -814,6 +853,7 @@ class _ExpenseFormDialogState extends State<_ExpenseFormDialog> {
                 date: _date,
                 paymentDate: _paymentDate,
                 isPaid: _isPaid,
+                paidTo: (_paidToFieldController?.text ?? '').trim(),
                 notes: _notesController.text.trim(),
               ),
             );
